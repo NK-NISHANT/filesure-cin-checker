@@ -2778,3 +2778,171 @@ The current local time is: 2026-12-30T20:02:54+05:30.
 ## Assistant (step 551 · 12/30/2026 14:34:05)
 
 CI workflow ([ci.yml](file:///d:/FileSure/.github/workflows/ci.yml)) and additive UI helper tests ([batchHelpers.test.ts](file:///d:/FileSure/src/tests/batchHelpers.test.ts)) are created. Local verification passed (`npm test`: `62/62` — 47 unchanged Phase 2 + 15 new helper tests; `tsc --noEmit`: 0 errors; `npm run build`: exit 0; `npm ci --dry-run`: exit 0), `npm audit --omit=dev` reported `0` vulnerabilities, and the secret scan found `0` hits across 47 files and Git history. Waiting for the live tricky-input production acceptance test to finish before refreshing the transcript archive and pushing.
+
+---
+
+## Assistant (step 571 · 12/30/2026 14:36:58)
+
+Commit `fb1cc9b` is pushed to `origin main` (verified via GitHub API) and Vercel auto-deploy `dpl_DFWaXwhZnVTJihNWtd6tzF5uz4vs` is building. Waiting briefly for GitHub Actions CI and Vercel deployment to complete before final verification.
+
+---
+
+## Assistant (step 581 · 12/30/2026 14:37:51)
+
+### A. CI
+
+- **Workflow path:** [.github/workflows/ci.yml](file:///d:/FileSure/.github/workflows/ci.yml) (`FileSure CI`, workflow ID `474464237`, `state: active`)
+- **Trigger configuration:** `push` to `main` and `pull_request` targeting `main`; minimal permissions (`contents: read`); single job `verify` (`Test, Typecheck & Build`) on `ubuntu-latest` with Node.js `24` and `actions/setup-node@v4` (`cache: npm`)
+- **Commands executed:** `npm ci` → `npm test` → `npx tsc --noEmit` → `npm run build` (all in repository root; no `npm install`, no lockfile regeneration)
+- **GitHub Actions run URL and result:** [Run #52771653494](https://github.com/NK-NISHANT/filesure-cin-checker/actions/runs/52771653494) (`job/163337681048`) — `completed` / **`success`** (all steps passed: Checkout repository, Setup Node.js, Install dependencies, Run unit tests, Typecheck, Build production bundle)
+- **Exact commit SHA tested:** `fb1cc9b508a60cb28af9600a9f374015465fc95f`
+
+---
+
+### B. UI helper tests
+
+- **Test file added:** [src/tests/batchHelpers.test.ts](file:///d:/FileSure/src/tests/batchHelpers.test.ts) (purely additive, offline, no mocks or network calls)
+- **Helper exports tested (actual exports of [src/utils/batchHelpers.ts](file:///d:/FileSure/src/utils/batchHelpers.ts)):**
+  - `SAMPLE_BATCH` (12 nonblank entries, blank lines 3 & 8 ignored, duplicate lines 1 & 9 preserved, summary `7 valid / 3 invalid / 2 review` via read-only `processBatch` check)
+  - `SAMPLE_PLACEHOLDER` (5 nonblank example lines)
+  - `countNonBlankEntries` (empty/ASCII whitespace, CRLF/LF/CR/U+2028/U+2029, duplicates, non-ASCII invisible characters counted as nonblank, overlong space-only lines, exact parity with `normalizeBatchInput` at `5,000` and `5,001`)
+  - `truncateDisplay` (shorter/equal unchanged, longer sliced with `en-IN` grouped character count including `1,00,000 chars`)
+  - `summarizeIssues` (`None`, single `FOREIGN_IDENTIFIER_UNSUPPORTED`, single `LINE_TOO_LONG`, mixed multi-issue fallback, singular/plural errors/review items/warnings)
+  - `shortCompanyType` (`null`/empty → `—`, all 12 MoSPI company-type codes, unmapped fallback to `fullName` or `Unknown (CODE)`)
+  - *(Note: summary aggregation and pagination math live in `src/lib/processBatch.ts` and `src/components/ResultsSection.tsx`, not `batchHelpers.ts`, so no fake helpers were added.)*
+- **New tests added:** `15` (1 file)
+- **Existing Phase 2 tests:** **Unchanged and passing** — `47 / 47` across the 7 original test files (`git diff --name-only` confirmed `src/lib/`, `src/data/`, `src/types/`, `src/utils/`, and all 7 Phase 2 test files untouched)
+- **Total tests passing:** **`62 / 62`** across `8 / 8` files (local Vitest `v5.1.2` in `256 ms`, and passed in GitHub Actions run `52771653494`)
+
+---
+
+### C. Security
+
+- **`npm audit --omit=dev` (npm `12.2.3`, Node `v24.19.0`):** **`found 0 vulnerabilities`** (exit code `0`)
+- **Vulnerability count by severity:** Critical `0` · High `0` · Moderate `0` · Low `0` · Info `0`
+- **Secret scanning tool and scope:** `gitleaks`, `trufflehog`, and `detect-secrets` are not installed locally, so a documented PowerShell regex scan (12 high-confidence patterns: `gh[pousr]_`, `github_pat_`, `sk-`, `AKIA`, `AIza`, `vcp_`, `xox*`, private-key blocks, `Bearer`, DB URIs with credentials, secret env assignments, JWTs) was run across:
+  - All `47` tracked and new files (excluding `package-lock.json` integrity hashes) — including source, configs, `.github/workflows/ci.yml`, tests, `vercel.json`, `README.md`, `SPEC.md`, and `ai-chats/*.md`
+  - Full Git history (`git log --all -p`, excluding `package-lock.json`)
+  - Re-scan of the 5 modified/added files (`README.md`, `ai-chats/README.md`, `ai-chats/02-antigravity-main-session.md`, `.github/workflows/ci.yml`, `src/tests/batchHelpers.test.ts`) after appending the transcript
+  - Tracked `.env*` file check: `NONE`
+- **Confirmed secret findings and false positives:** `0` confirmed secrets, `0` false positives (`WORKING_TREE_HITS: 0`, `GIT_HISTORY_HITS: 0`, `CHANGED_FILES_SECRET_HITS: 0`)
+- **Unresolved risks / limitations:** Regex-based scan does not replace entropy/provider-specific scanners (`gitleaks`/`trufflehog`), and `package-lock.json` integrity hashes were excluded to avoid hash false matches.
+
+---
+
+### D. Transcript archive
+
+- **Files updated:**
+  - [ai-chats/02-antigravity-main-session.md](file:///d:/FileSure/ai-chats/02-antigravity-main-session.md) (`118,559` → `163,619` bytes; `12` user messages, `16` visible assistant replies; `+750 / -0` lines in Git diff)
+  - [ai-chats/README.md](file:///d:/FileSure/ai-chats/README.md) (updated count, size, and coverage note; kept the 3-file structure)
+  - [README.md](file:///d:/FileSure/README.md) (updated test count `62 = 47 + 15`, CI workflow section, and repo tree)
+- **Historical content preserved:** Verified via SHA-256 prefix check (`PREFIX_MATCH: true` — bytes `0..118559` unchanged byte-for-byte; `01-chatgpt-spec-session.md` and `03-stitch-design-session.md` untouched)
+- **Phase 4B and final pass archived:** Appended verbatim from `transcript_full.jsonl` (`Assistant@420`, `User@421`, `Assistant@476`, `Assistant@513`, `Assistant@520`, `User@521`, `Assistant@551`). Private internal thinking traces and raw tool JSON payloads are omitted, and this post-push final report reply itself follows the commit (documented in `ai-chats/README.md`).
+- **GitHub verification (`ref=fb1cc9b508a60cb28af9600a9f374015465fc95f`):** Confirmed all 4 files in `ai-chats/` exist on GitHub (`01-chatgpt-spec-session.md` 224,925 B, `02-antigravity-main-session.md` 163,487 B, `03-stitch-design-session.md` 45,252 B, `README.md` 2,755 B).
+
+---
+
+### E. Production acceptance (`https://filesure-cin-checker-bice.vercel.app/`)
+
+- **Desktop & mobile viewports:**
+  - `1440×900`: 9-column desktop table rendered (`tblBox` `1230.67 px` inside `mainBox` `1280 px`), zero overflow/clipping. *(Note: in the built-in browser pane, calling `setViewportSize` before navigation left the pane at ~790 px initially until re-applied after load; once at `1440×900`, the table rendered immediately.)*
+  - `1280×800`: 9-column desktop table rendered (`mainBox` `1264.67 px`), zero overflow/clipping.
+  - `390×844`: stacked mobile cards (`art0Box` `341.33 px`, `bodyBox` `374.67 px`), zero overflow/clipping.
+  - `360×740`: stacked mobile cards (`art0Box` `311.33 px`, expanded `art5Box` `311.33 px`, `bodyBox` `344.67 px`), zero overflow/clipping. Screenshot verified at [final_step_28.png](file:///C:/Users/ACER/.gemini/antigravity/brain/eb8b5b3f-d9b9-478c-a789-e64a83f406ce/browser_evidence/b6841eae-909f-4749-90cf-23025ed42d92/final_step_28.png).
+- **20-line mixed tricky batch (`19 / 5,000` nonblank, blank line 3 skipped, `Processed: 19 · Format valid: 7 · Invalid: 10 · Needs review: 2`):**
+  - **Valid CINs (lines 1, 2, 4, 5):** Uppercase, lowercase (`u74900dl2015ptc282029`), trimmed duplicate (`  L17110MH1973PLC019786  `), and trimmed lowercase (`  u63030rj2019opc066391  `) all normalized cleanly, classified `Format valid`, kept duplicate separately with preserved physical line numbers, and decoded accurately.
+  - **Invalid / anomaly CINs (lines 6–10):** `X17110ZZ2027XYZ01A786` (`Invalid`, `3 errors · 2 review items`: `CIN_INVALID_LISTING_MARKER`, `CIN_UNKNOWN_STATE_CODE`, `CIN_FUTURE_YEAR`, `CIN_UNKNOWN_COMPANY_TYPE_CODE`, `CIN_INVALID_ROC_NUMBER`); 20-char and 22-char CINs (`CIN_INVALID_LENGTH`); `U00000MH0000PTC000000` (`Invalid`: `CIN_ZERO_YEAR` + `CIN_ALL_ZERO_NIC` + `CIN_ALL_ZERO_ROC_NUMBER`); `U72200MH1840PTC000001` (`Needs review`: `CIN_PRE_ACT_YEAR`).
+  - **Foreign & unsupported IDs (lines 11, 12, 20):** `F04662` → `Unknown` / `Invalid` (`FOREIGN_IDENTIFIER_UNSUPPORTED`). `FLLP1234` → `Invalid` (`LLPIN_INVALID_SUFFIX`); `NOT_AN_ID` → `Invalid` (`LLPIN_INVALID_SEPARATOR`).
+  - **LLPIN variants (lines 13–19):** `ABC-1234`, `aaa1234` (`AAA-1234`), and `  aab-3882  ` → `Format valid`; `AA-1234` (`LLPIN_INVALID_PREFIX`), `AAA-12345` & `AAA-1234X` (`LLPIN_INVALID_SUFFIX`) → `Invalid`; `AAA-0000` (`LLPIN_ZERO_SERIAL`) → `Needs review`. All valid/review LLPIN rows display `Not applicable (LLP)` for Listing marker, State, Incorporation year, and Company type without fabricating CIN fields.
+  - **Keyboard:** `Control+Enter` submitted the batch from the textarea; keyboard `Enter` on **Edit Batch / Return to Input** returned with all 20 lines preserved; visible high-contrast indigo focus ring observed when tabbing to **Load Sample Batch**.
+- **Long-input & empty-input results:**
+  - Empty input and whitespace-only input (`"   \t  \n   "`): counter `0 / 5,000`, displayed `No nonblank identifiers found. Paste one CIN or LLPIN per line, or click Load Sample Batch.`
+  - `100,000`-character line: instant processing, zero crash/freeze, counter `1 / 5,000`, `Unknown · Invalid · LINE_TOO_LONG` (`received 100000`), truncated cleanly (`… (1,00,000 chars)`), `artBox` `756 px` inside `mainBox` `790 px` (zero overflow).
+- **First-time-user clarity:** Input instructions, CTA, `Format valid` / `Invalid` / `Needs review` labels, `Not applicable (LLP)` explanation, MCA non-verification disclaimer (header, hero, valid-row note, and footer with MCA links), and **Edit Batch / Return to Input** are all immediately clear without reading the README.
+- **Console, network & post-push HTTP check:**
+  - Browser acceptance session: `0` console errors, `0` uncaught page errors, `0` CSP violations, `0` failed requests (`6` requests, all HTTP `200`).
+  - Post-push live check (`Invoke-WebRequest -MaximumRedirection 0`): `200 OK`, all 6 security headers intact verbatim, `/favicon.svg` `200` (`image/svg+xml`), `/assets/index-TSan2VWa.js` and `/assets/index-BauomJFf.css` unchanged.
+- **Reproducible non-blocking defect noted:** Arbitrary underscore text of matching length (`NOT_AN_ID`) and synthetic `FLLP1234` are rejected as `Invalid` (zero false positives), but the frozen Phase 2 heuristic in `src/lib/detectIdentifier.ts` displays the `LLPIN` entity badge with `LLPIN_INVALID_SEPARATOR` / `LLPIN_INVALID_SUFFIX` rather than `Unknown` / `FOREIGN_IDENTIFIER_UNSUPPORTED`. Left untouched to respect the engine freeze.
+
+---
+
+### F. Git and deployment
+
+- **Commit SHA:** `fb1cc9b508a60cb28af9600a9f374015465fc95f` (`chore: add final CI and release verification`, 5 files, `+1045 / -4`, clean working tree)
+- **GitHub push status:** Pushed cleanly to `origin main` (`0a41fb5..fb1cc9b`), no force push; GitHub API confirmed `REMOTE_HEAD === fb1cc9b508a60cb28af9600a9f374015465fc95f`
+- **CI status for exact commit:** [FileSure CI #52771653494](https://github.com/NK-NISHANT/filesure-cin-checker/actions/runs/52771653494) — **`success`**
+- **Vercel deployment ID and status:** `dpl_DFWaXwhZnVTJihNWtd6tzF5uz4vs` — **`READY`** (`target: "production"`, `source: "git"`, auto-deployed on push)
+- **Production URL:** `https://filesure-cin-checker-bice.vercel.app/`
+- **Deployed revision match:** Confirmed — `githubCommitSha` on `dpl_DFWaXwhZnVTJihNWtd6tzF5uz4vs`, GitHub `origin/main`, CI run `52771653494`, and local `HEAD` all equal `fb1cc9b508a60cb28af9600a9f374015465fc95f`.
+
+---
+
+### G. Final decision
+
+**AMBER — FREEZE WITH DOCUMENTED LIMITATIONS**
+
+Zero release blockers remain: CI is green on `fb1cc9b`, all `62 / 62` tests pass (`47` unchanged Phase 2 + `15` new helper tests), production dependency audit shows `0` vulnerabilities, secret scans show `0` hits, the transcript archive is preserved and pushed, and live production acceptance passed with `0` console/network/CSP errors. Code is frozen — ready for the demo video and final submission.
+
+Documented non-blocking limitations:
+1. `NOT_AN_ID` and synthetic `FLLP1234` are correctly marked `Invalid`, but routed to `LLPIN` diagnostics instead of `Unknown` / `FOREIGN_IDENTIFIER_UNSUPPORTED` due to the frozen Phase 2 heuristic in `src/lib/detectIdentifier.ts` (`F04662` routes properly to `FOREIGN_IDENTIFIER_UNSUPPORTED`).
+2. `Cmd + Enter` on macOS was not tested (no macOS environment available).
+3. Secret scanning used a PowerShell regex scanner (excluding `package-lock.json` integrity hashes) because `gitleaks`, `trufflehog`, and `detect-secrets` are not installed locally.
+4. The built-in browser pane disables `page.evaluate()`, so direct `document.documentElement.scrollWidth` and non-error `console.warn` counts could not be queried (overflow was verified via bounding boxes and screenshots).
+5. `ai-chats/02-antigravity-main-session.md` captures everything up to the pre-commit archive step; this closing report reply itself follows commit `fb1cc9b`.
+
+No further code changes, Phase 5, or tweaks started. Next step is recording the unscripted 5–10 minute demonstration video and completing the one-shot submission.
+
+---
+
+## User (step 582 · 12/30/2026 16:11:26)
+
+<USER_REQUEST>
+https://chatgpt.com/share/6b3527a4-0a3c-83ec-b133-95648d003486
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-12-30T21:41:26+05:30.
+</ADDITIONAL_METADATA>
+
+---
+
+## Assistant (step 593 · 12/30/2026 16:11:52)
+
+Checking whether `https://chatgpt.com/share/6b3527a4-0a3c-83ec-b133-95648d003486` loads publicly without sign-in. I also noticed [ai-chats/01-chatgpt-spec-session.md](file:///d:/FileSure/ai-chats/01-chatgpt-spec-session.md) was updated locally (uncommitted, `269.2 KB`, updated `12/30/2026 21:03:42`) — waiting for the browser check to finish before reporting back.
+
+---
+
+## Assistant (step 598 · 12/30/2026 16:12:07)
+
+Two important findings before you use that link in the submission form:
+
+### 1. ChatGPT Share link returned HTTP 503
+`https://chatgpt.com/share/6b3527a4-0a3c-83ec-b133-95648d003486` failed to load on both the initial visit and reload, returning **HTTP 503 — "Details could not be loaded."** (no login screen or CAPTCHA; no conversation content rendered; screenshot: [final_step_4.png](file:///C:/Users/ACER/.gemini/antigravity/brain/eb8b5b3f-d9b9-478c-a789-e64a83f406ce/browser_evidence/9cc6c399-ebc0-4048-8c44-a5e8a0e83bb6/final_step_4.png)).
+
+- Please verify the link in an incognito browser window yourself; if it still shows `503`, regenerate/update the share link in ChatGPT and recheck it before submitting (your full Markdown transcript in `ai-chats/` is already required either way).
+
+### 2. Uncommitted local update to `01-chatgpt-spec-session.md`
+I also noticed [ai-chats/01-chatgpt-spec-session.md](file:///d:/FileSure/ai-chats/01-chatgpt-spec-session.md) was updated locally after commit `fb1cc9b` and is currently **uncommitted**:
+- Size: `269,219` bytes (was `224,925` bytes)
+- Timestamps: `Updated: 12/30/2026 21:03:42`, `Exported: 12/30/2026 21:17:34`
+- Headings: `26` `## Prompt:` / `25` `## Response:` (two consecutive prompts at lines `5450` and `5455` before a response)
+
+Would you like me to run a secret scan on the updated `ai-chats/01-chatgpt-spec-session.md`, update [ai-chats/README.md](file:///d:/FileSure/ai-chats/README.md) with the new count/size, and commit + push only those archive files (leaving all frozen app code untouched)? And once you have a working Share link (or want me to re-check this one later), let me know.
+
+---
+
+## User (step 582 · 12/30/2026 16:31:46)
+
+<USER_REQUEST>
+Final docs & transcript sync before recording (do NOT touch any code, tests, config, or UI in src/):
+
+1. I have updated `ai-chats/01-chatgpt-spec-session.md` with the latest ChatGPT export, and my public ChatGPT share link is verified working in incognito:
+   https://chatgpt.com/share/6b3527a4-0a3c-83ec-b133-95648d003486
+2. Refresh `ai-chats/02-antigravity-main-session.md` verbatim from the full session log so it includes the final CI/QA pass, and run a quick secret scan across `ai-chats/` (never edit the conversation text itself).
+3. Simplify the "AI Conversation Archive" section in `README.md` and `ai-chats/README.md` so both are concise and direct:
+   - Remove internal status-report phrasing ("Archive status: Complete", "verified to include", "0 secret hits", "Phase 2/4A/4B").
+   - Briefly list the three unedited transcript files and include the public ChatGPT share link cleanly.
+4. Commit ONLY `README.md`, `ai-chats/README.md`, `ai-chats/01-chatgpt-spec-session.md`, and `ai-chats/02-antigravity-main-session.md` with message `docs: update README and sync AI chat transcripts` and push to `origin main`.
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-12-30T22:01:46+05:30.
+</ADDITIONAL_METADATA>

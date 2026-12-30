@@ -118,6 +118,10 @@ npm run dev
 
 ## AI Conversation Archive
 
-Per the take-home submission requirements, [`ai-chats/`](./ai-chats/) stores unedited Markdown transcripts of the AI conversations used to design, review, build, and deploy this project.
+Unedited Markdown transcripts of the AI conversations used to plan, design, build, and test this project are stored in [`ai-chats/`](./ai-chats/):
 
-**Archive status: Complete** — all three unedited Markdown transcripts (`01-chatgpt-spec-session.md`, `02-antigravity-main-session.md`, and `03-stitch-design-session.md`) are archived, verified to include both user prompts and assistant responses, and scanned with `0` secret hits. See [`ai-chats/README.md`](./ai-chats/README.md) for the full inventory.
+- [`01-chatgpt-spec-session.md`](./ai-chats/01-chatgpt-spec-session.md) — ChatGPT specification and review session ([public share link](https://chatgpt.com/share/6b3527a4-0a3c-83ec-b133-95648d003486))
+- [`02-antigravity-main-session.md`](./ai-chats/02-antigravity-main-session.md) — Antigravity implementation, testing, CI, and deployment session
+- [`03-stitch-design-session.md`](./ai-chats/03-stitch-design-session.md) — Google Stitch UI design session
+
+See [`ai-chats/README.md`](./ai-chats/README.md) for details.
