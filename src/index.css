@@ -1,1 +1,48 @@
 @import "tailwindcss";
+
+@theme {
+  --color-canvas: #f8fafc;
+  --color-surface: #ffffff;
+  --color-muted: #f1f5f9;
+  --color-border: #e2e8f0;
+  --color-border-strong: #cbd5e1;
+
+  --color-ink-primary: #0f172a;
+  --color-ink-secondary: #475569;
+  --color-ink-body: #334155;
+  --color-ink-muted: #64748b;
+
+  --color-accent: #3730a3;
+  --color-accent-hover: #312e81;
+  --color-accent-tint: #eef2ff;
+  --color-accent-border: #c7d2fe;
+
+  --color-valid-text: #166534;
+  --color-valid-bg: #f0fdf4;
+  --color-valid-border: #bbf7d0;
+  --color-valid-dot: #16a34a;
+
+  --color-invalid-text: #991b1b;
+  --color-invalid-bg: #fef2f2;
+  --color-invalid-border: #fecaca;
+  --color-invalid-dot: #dc2626;
+
+  --color-review-text: #92400e;
+  --color-review-bg: #fffbeb;
+  --color-review-border: #fde68a;
+  --color-review-dot: #d97706;
+
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink-primary);
+    font-family: var(--font-sans);
+  }
+}
