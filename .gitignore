@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.env*
+*.pdf
+SPEC.v1.0.raw.md
+.DS_Store
+*.local
