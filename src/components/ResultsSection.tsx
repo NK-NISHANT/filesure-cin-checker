@@ -1,4 +1,4 @@
-import { Fragment } from "react";
+import { Fragment, useRef, type RefObject } from "react";
 import {
   AlertCircle,
   AlertTriangle,
@@ -32,6 +32,7 @@ interface ResultsSectionProps {
   referenceYear: number;
   currentPage: number;
   expandedIds: ReadonlySet<string>;
+  headingRef?: RefObject<HTMLHeadingElement | null> | undefined;
   onPageChange: (page: number) => void;
   onToggleExpand: (id: string) => void;
   onReturnToInput: () => void;
@@ -201,16 +202,28 @@ export function ResultsSection({
   referenceYear,
   currentPage,
   expandedIds,
+  headingRef,
   onPageChange,
   onToggleExpand,
   onReturnToInput,
 }: ResultsSectionProps) {
+  const rangeRef = useRef<HTMLParagraphElement | null>(null);
+
+  function handlePageChangeWithFocus(nextPage: number) {
+    onPageChange(nextPage);
+    rangeRef.current?.focus();
+  }
+
   if (batchResult.batchError !== null) {
     return (
       <div className="space-y-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="text-[24px] font-semibold tracking-[-0.02em] text-ink-primary sm:text-[30px]">
+            <h1
+              ref={headingRef}
+              tabIndex={-1}
+              className="rounded text-[24px] font-semibold tracking-[-0.02em] text-ink-primary focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:text-[30px]"
+            >
               Validation stopped
             </h1>
             <p className="mt-1 text-[13px] text-ink-muted">
@@ -260,12 +273,23 @@ export function ResultsSection({
     <div className="space-y-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-[24px] font-semibold tracking-[-0.02em] text-ink-primary sm:text-[30px]">
+          <h1
+            ref={headingRef}
+            tabIndex={-1}
+            className="rounded text-[24px] font-semibold tracking-[-0.02em] text-ink-primary focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:text-[30px]"
+          >
             Validation results
           </h1>
           <p className="mt-1 text-[13px] text-ink-muted">
             Reference year: {referenceYear} (Asia/Kolkata) · Blank lines ignored
             · Duplicates retained
+          </p>
+          <p className="sr-only" role="status" aria-live="polite">
+            Validated {batchResult.summary.processed.toLocaleString("en-IN")}{" "}
+            {batchResult.summary.processed === 1 ? "entry" : "entries"}:{" "}
+            {batchResult.summary.valid.toLocaleString("en-IN")} format valid,{" "}
+            {batchResult.summary.invalid.toLocaleString("en-IN")} invalid,{" "}
+            {batchResult.summary.review.toLocaleString("en-IN")} needs review.
           </p>
         </div>
         <button
@@ -313,7 +337,11 @@ export function ResultsSection({
         className="overflow-hidden rounded-xl border border-border bg-surface shadow-[var(--shadow-card)]"
       >
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-surface px-4 py-3 sm:px-5">
-          <p className="text-[12px] font-medium text-ink-secondary tabular-nums">
+          <p
+            ref={rangeRef}
+            tabIndex={-1}
+            className="rounded text-[12px] font-medium text-ink-secondary tabular-nums focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
             Showing {rangeStart.toLocaleString("en-IN")}–
             {rangeEnd.toLocaleString("en-IN")} of {total.toLocaleString("en-IN")}{" "}
             results · Page {safePage} of {totalPages} ({RESULTS_PER_PAGE} per
@@ -410,7 +438,7 @@ export function ResultsSection({
                           <button
                             type="button"
                             aria-expanded={isExpanded}
-                            aria-controls={panelId}
+                            aria-controls={isExpanded ? panelId : undefined}
                             aria-label={`${isExpanded ? "Hide" : "Show"} diagnostics for line ${result.lineNumber}`}
                             onClick={(event) => {
                               event.stopPropagation();
@@ -508,7 +536,7 @@ export function ResultsSection({
                 <button
                   type="button"
                   aria-expanded={isExpanded}
-                  aria-controls={panelId}
+                  aria-controls={isExpanded ? panelId : undefined}
                   onClick={() => onToggleExpand(result.id)}
                   className="mt-3 inline-flex min-h-[44px] w-full items-center justify-between rounded-lg border border-border bg-canvas px-3 text-[12.5px] font-medium text-ink-primary transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
@@ -547,7 +575,7 @@ export function ResultsSection({
             <button
               type="button"
               disabled={safePage <= 1}
-              onClick={() => onPageChange(safePage - 1)}
+              onClick={() => handlePageChangeWithFocus(safePage - 1)}
               className="inline-flex min-h-[40px] items-center gap-1 rounded-lg border border-border-strong bg-surface px-3 text-[12.5px] font-medium text-ink-primary transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-surface sm:min-h-[34px]"
             >
               <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
@@ -572,7 +600,7 @@ export function ResultsSection({
                     key={entry}
                     type="button"
                     aria-current={entry === safePage ? "page" : undefined}
-                    onClick={() => onPageChange(entry)}
+                    onClick={() => handlePageChangeWithFocus(entry)}
                     className={`inline-flex h-[34px] min-w-[34px] items-center justify-center rounded-lg border px-2 font-mono text-[12px] font-medium tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                       entry === safePage
                         ? "border-accent bg-accent text-white"
@@ -588,7 +616,7 @@ export function ResultsSection({
             <button
               type="button"
               disabled={safePage >= totalPages}
-              onClick={() => onPageChange(safePage + 1)}
+              onClick={() => handlePageChangeWithFocus(safePage + 1)}
               className="inline-flex min-h-[40px] items-center gap-1 rounded-lg border border-border-strong bg-surface px-3 text-[12.5px] font-medium text-ink-primary transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-surface sm:min-h-[34px]"
             >
               Next

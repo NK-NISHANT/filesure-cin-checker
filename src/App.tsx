@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { DisclaimerFooter } from "./components/DisclaimerFooter.tsx";
 import { EmptyOverview } from "./components/EmptyOverview.tsx";
 import { Header } from "./components/Header.tsx";
@@ -21,6 +21,20 @@ export function App() {
   const [emptySubmitMessage, setEmptySubmitMessage] = useState<string | null>(
     null,
   );
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const resultsHeadingRef = useRef<HTMLHeadingElement | null>(null);
+  const pendingFocusTargetRef = useRef<"results" | "input" | null>(null);
+
+  useEffect(() => {
+    const target = pendingFocusTargetRef.current;
+    if (target === "results" && batchResult !== null) {
+      pendingFocusTargetRef.current = null;
+      resultsHeadingRef.current?.focus();
+    } else if (target === "input" && batchResult === null) {
+      pendingFocusTargetRef.current = null;
+      textareaRef.current?.focus();
+    }
+  }, [batchResult]);
 
   const entryCount = useMemo(() => countNonBlankEntries(rawInput), [rawInput]);
 
@@ -60,10 +74,12 @@ export function App() {
     }
 
     setEmptySubmitMessage(null);
+    pendingFocusTargetRef.current = "results";
     setBatchResult(result);
   }
 
   function handleReturnToInput() {
+    pendingFocusTargetRef.current = "input";
     setBatchResult(null);
   }
 
@@ -100,6 +116,7 @@ export function App() {
             rawInput={rawInput}
             entryCount={entryCount}
             emptySubmitMessage={emptySubmitMessage}
+            textareaRef={textareaRef}
             onChange={handleInputChange}
             onLoadSample={handleLoadSample}
             onClear={handleClear}
@@ -116,6 +133,7 @@ export function App() {
             referenceYear={referenceYear}
             currentPage={currentPage}
             expandedIds={expandedIds}
+            headingRef={resultsHeadingRef}
             onPageChange={setCurrentPage}
             onToggleExpand={handleToggleExpand}
             onReturnToInput={handleReturnToInput}

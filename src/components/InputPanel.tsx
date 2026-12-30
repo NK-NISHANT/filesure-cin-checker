@@ -1,4 +1,5 @@
 import { AlertCircle } from "lucide-react";
+import type { KeyboardEvent, RefObject } from "react";
 import { MAX_BATCH_LINES } from "../types/identifier.ts";
 import { SAMPLE_PLACEHOLDER } from "../utils/batchHelpers.ts";
 
@@ -6,16 +7,27 @@ interface InputPanelProps {
   rawInput: string;
   entryCount: number;
   emptySubmitMessage: string | null;
+  textareaRef?: RefObject<HTMLTextAreaElement | null> | undefined;
   onChange: (value: string) => void;
   onLoadSample: () => void;
   onClear: () => void;
   onValidate: () => void;
 }
 
+function getShortcutLabel(): string {
+  if (typeof navigator === "undefined") {
+    return "Ctrl+Enter";
+  }
+  const platform =
+    navigator.platform || navigator.userAgent || "";
+  return /mac/i.test(platform) ? "⌘Enter" : "Ctrl+Enter";
+}
+
 export function InputPanel({
   rawInput,
   entryCount,
   emptySubmitMessage,
+  textareaRef,
   onChange,
   onLoadSample,
   onClear,
@@ -25,6 +37,22 @@ export function InputPanel({
   const counterClass = isOverLimit
     ? "border-invalid-border bg-invalid-bg text-invalid-text"
     : "border-border bg-canvas text-ink-secondary";
+  const shortcutLabel = getShortcutLabel();
+
+  function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.nativeEvent.isComposing || event.keyCode === 229 || event.repeat) {
+      return;
+    }
+    if (
+      event.key === "Enter" &&
+      (event.ctrlKey || event.metaKey) &&
+      !event.shiftKey &&
+      !event.altKey
+    ) {
+      event.preventDefault();
+      onValidate();
+    }
+  }
 
   return (
     <section className="rounded-xl border border-border bg-surface p-4 shadow-[var(--shadow-card)] sm:p-6">
@@ -44,9 +72,13 @@ export function InputPanel({
       </div>
 
       <textarea
+        ref={textareaRef}
         id="identifier-input"
         value={rawInput}
         onChange={(event) => onChange(event.target.value)}
+        onKeyDown={handleKeyDown}
+        aria-describedby="identifier-input-help"
+        aria-keyshortcuts="Control+Enter Meta+Enter"
         placeholder={SAMPLE_PLACEHOLDER}
         rows={9}
         spellCheck={false}
@@ -55,9 +87,16 @@ export function InputPanel({
         className="w-full min-w-0 resize-y rounded-lg border border-border-strong bg-surface px-3.5 py-3 font-mono text-[13px] leading-relaxed text-ink-primary placeholder:text-ink-muted/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       />
 
-      <p className="mt-2 text-[12px] leading-relaxed text-ink-muted">
+      <p
+        id="identifier-input-help"
+        className="mt-2 text-[12px] leading-relaxed text-ink-muted"
+      >
         One identifier per line. Blank lines are ignored and duplicate entries
-        are retained as separate results.
+        are retained as separate results. Press{" "}
+        <kbd className="rounded border border-border bg-canvas px-1 py-0.5 font-mono text-[11px] text-ink-secondary">
+          {shortcutLabel}
+        </kbd>{" "}
+        to validate.
       </p>
 
       {isOverLimit && (
@@ -104,13 +143,23 @@ export function InputPanel({
           </button>
         </div>
 
-        <button
-          type="button"
-          onClick={onValidate}
-          className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-accent px-5 text-[13px] font-medium text-white transition-colors hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:min-h-[40px]"
-        >
-          Validate Identifiers
-        </button>
+        <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-2.5">
+          <span
+            aria-hidden="true"
+            className="hidden text-[11.5px] text-ink-muted sm:inline"
+          >
+            <kbd className="rounded border border-border bg-canvas px-1.5 py-0.5 font-mono text-[11px] text-ink-secondary">
+              {shortcutLabel}
+            </kbd>
+          </span>
+          <button
+            type="button"
+            onClick={onValidate}
+            className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-accent px-5 text-[13px] font-medium text-white transition-colors hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:min-h-[40px]"
+          >
+            Validate Identifiers
+          </button>
+        </div>
       </div>
     </section>
   );

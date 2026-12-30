@@ -20,6 +20,7 @@ export function DisclaimerFooter() {
             className="inline-flex items-center gap-1 underline decoration-border-strong underline-offset-4 transition-colors hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             MCA Master Data
+            <span className="sr-only"> (opens in a new tab)</span>
             <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
           </a>
           <a
@@ -29,6 +30,7 @@ export function DisclaimerFooter() {
             className="inline-flex items-center gap-1 underline decoration-border-strong underline-offset-4 transition-colors hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             MCA Find LLPIN
+            <span className="sr-only"> (opens in a new tab)</span>
             <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
           </a>
         </div>
