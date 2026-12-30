@@ -41,16 +41,22 @@ The validation engine is strictly decoupled from React so every rule can be test
 - **Type safety:** TypeScript strict mode (`strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`)
 - **Validation engine (`src/lib/`):** Pure, deterministic functions accepting an injected `referenceYear` (supplied by the UI via `getIndiaReferenceYear()` using `Asia/Kolkata`)
 - **Reference data (`src/data/`):** Prototype-safe `ReadonlyMap` dictionaries with explicit source provenance metadata
-- **Tests (`src/tests/`):** Vitest TDD suite covering normalization, detection, segment slicing, CIN/LLPIN validation, reference provenance, batch limits, timezone boundaries, Unicode/homoglyphs, and stress tests
-- **Hosting:** Vercel static production deployment (`dist/`)
+- **Tests (`src/tests/`):** Vitest suite (`62` tests across `8` files: `47` Phase 2 validation-engine tests + `15` additive UI batch-helper tests) covering normalization, detection, segment slicing, CIN/LLPIN validation, reference provenance, batch limits, timezone boundaries, Unicode/homoglyphs, stress tests, and UI display helpers
+- **CI:** GitHub Actions ([`.github/workflows/ci.yml`](./.github/workflows/ci.yml)) running `npm ci`, `npm test`, `npx tsc --noEmit`, and `npm run build` on pushes and pull requests to `main`
+- **Hosting:** Vercel static production deployment (`dist/`) with security headers in `vercel.json`
 
 ```text
 filesure-cin-checker/
+├── .github/
+│   └── workflows/
+│       └── ci.yml
 ├── ai-chats/
 │   ├── README.md
 │   ├── 01-chatgpt-spec-session.md
 │   ├── 02-antigravity-main-session.md
 │   └── 03-stitch-design-session.md
+├── public/
+│   └── favicon.svg
 ├── src/
 │   ├── components/
 │   │   ├── BatchErrorBanner.tsx
@@ -75,6 +81,7 @@ filesure-cin-checker/
 │   │   ├── validateCIN.ts
 │   │   └── validateLLPIN.ts
 │   ├── tests/
+│   │   ├── batchHelpers.test.ts
 │   │   ├── detectIdentifier.test.ts
 │   │   ├── normalizeInput.test.ts
 │   │   ├── parseCINSegments.test.ts
@@ -93,6 +100,7 @@ filesure-cin-checker/
 ├── package.json
 ├── SPEC.md
 ├── tsconfig.json
+├── vercel.json
 └── vite.config.ts
 ```
 

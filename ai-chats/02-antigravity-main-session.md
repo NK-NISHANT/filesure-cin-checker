@@ -2028,3 +2028,753 @@ I have saved `ai-chats/01-chatgpt-spec-session.md`.
 The current local time is: 2026-12-30T17:24:39+05:30.
 </ADDITIONAL_METADATA>
 
+
+---
+
+## Assistant (step 420 · 12/30/2026 11:55:46)
+
+All three unedited AI conversation transcripts are verified, clean, committed (`66808fc`), and live on public GitHub.
+
+---
+
+### 1. Transcript Verification & Secret Scan
+
+| File | User Messages | Assistant Messages | Local Size | Status |
+|---|---:|---:|---:|---|
+| [01-chatgpt-spec-session.md](file:///d:/FileSure/ai-chats/01-chatgpt-spec-session.md) | 20 (`## Prompt:`) | 20 (`## Response:`) | 224,925 bytes | Verified complete (`12/29/2026 20:25:50` → `12/30/2026 16:09:47`; exported `12/30/2026 17:11:53`) |
+| [02-antigravity-main-session.md](file:///d:/FileSure/ai-chats/02-antigravity-main-session.md) | 10 (`## User`) | 11 (`## Assistant`) | 118,559 bytes | Refreshed verbatim from `transcript_full.jsonl` — includes the complete Turn 9 Phase 4A closing report & Turn 10 prompt |
+| [03-stitch-design-session.md](file:///d:/FileSure/ai-chats/03-stitch-design-session.md) | 4 (`## USER`) | 4 (`## AGENT`) | 45,847 bytes | Verified complete (verbatim from Stitch MCP) |
+
+- **Secret scan (10 patterns across all 3 files):** `ghp_`, `github_pat_`, `sk-`, `AKIA`, private-key blocks, `AIza`, `vcp_`, `Bearer`, `xox*`, and secret env assignments → **`TOTAL_SECRET_HITS=0`**.
+- **Minor transparency note:** Turn 20 in `01-chatgpt-spec-session.md` shows `[Attachment: Pasted text.txt]` (standard ChatGPT Exporter rendering of a pasted text attachment; file kept unedited).
+
+### 2. Docs Updated
+- [ai-chats/README.md](file:///d:/FileSure/ai-chats/README.md) — marked archive **COMPLETE**, added full inventory, message counts, sizes, and verification notes.
+- [README.md](file:///d:/FileSure/README.md) — added `01-chatgpt-spec-session.md` to the directory tree and updated the AI Conversation Archive section to **Complete**.
+
+### 3. Git Commit, Push & Public GitHub Verification
+- **Commit:** `66808fc` (`66808fcbad9b0508ce78b57561ad9e325fbb307b`) — `docs: complete unedited AI transcript archive`
+- **Staged & committed files (4 only):**
+  - `README.md`
+  - `ai-chats/01-chatgpt-spec-session.md`
+  - `ai-chats/02-antigravity-main-session.md`
+  - `ai-chats/README.md`
+- **Push:** `19e3f16..66808fc main -> main` (`PUSH_EXIT: 0`, no force push)
+- **Working tree:** clean (`up to date with 'origin/main'`)
+- **Public GitHub API check:** `REMOTE_HEAD` matches `66808fcbad9b0508ce78b57561ad9e325fbb307b`, and `ai-chats/` lists `01-chatgpt-spec-session.md`, `02-antigravity-main-session.md`, `03-stitch-design-session.md`, and `README.md`.
+
+*(Only remaining submission steps on your side before **Thu 31 Dec 2026, 11:59 pm IST**: create/paste the ChatGPT Share link, record your unscripted 5–10 min screen+face+voice video, check every URL in incognito, optionally connect GitHub → Vercel for future auto-deploys, and submit once.)*
+
+---
+
+## User (step 421 · 12/30/2026 13:31:56)
+
+<USER_REQUEST>
+# FileSure CIN Checker — Phase 4B: Production Hardening & Polish
+
+You are working on the existing **FileSure CIN Checker** repository. Phase 4A is GREEN: the application is deployed, production QA has passed, and all three unedited AI session transcripts are archived and pushed to GitHub.
+
+Your task is to complete a tightly scoped **Phase 4B hardening and polish pass**, then redeploy and independently verify the live production site.
+
+## 1. Project context
+
+- GitHub: https://github.com/NK-NISHANT/filesure-cin-checker
+- Production: https://filesure-cin-checker-bice.vercel.app/
+- Vercel project: `filesure-cin-checker`
+- Framework: Vite + React 19 + TypeScript + Tailwind CSS v4
+- Hosting: Vercel
+- Current production application commit: `017ee18284e28e76059c7c60ccedbdc6c74e72a2`
+- Latest GitHub documentation/archive commit: `66808fcbad9b0508ce78b57561ad9e325fbb307b`
+
+The Vercel project was previously deployed directly; do **not** assume that pushing to GitHub automatically triggers a deployment. Inspect the existing deployment workflow and use the configured Vercel integration or existing authenticated deployment method.
+
+## 2. Non-negotiable boundaries
+
+**Do not modify the validation engine or expand product scope.**
+
+Do not change:
+- `src/lib/**`
+- `src/data/**`
+- `src/types/**`
+- Existing validation-engine tests or their expected behaviour
+- CIN/LLPIN regular expressions, parsing, decoding, classification or batch rules
+- The 5,000-entry limit, pagination, duplicate preservation or physical line numbering
+- The MCA disclaimer or the product's stated limitations
+- Existing AI transcripts under `ai-chats/**`
+
+Do not add:
+- Backend, database, APIs, authentication or AI functionality
+- File upload, export, history, search/filter or other product features
+- New dependencies unless a concrete requirement makes one unavoidable
+
+Preserve the current design system, responsive layout, functionality and visual identity. Do not undertake a redesign.
+
+Before editing, inspect the repository, current `vercel.json`, `index.html`, favicon assets, relevant React components, CSS and Git status. Confirm the working tree is clean and the remote branch is current. Do not overwrite unrelated work.
+
+## 3. Production security headers
+
+Add appropriate production security headers in `vercel.json`.
+
+At minimum, evaluate and configure:
+
+- `Strict-Transport-Security`
+- `X-Content-Type-Options: nosniff`
+- `X-Frame-Options: DENY`
+- `Referrer-Policy: strict-origin-when-cross-origin`
+- `Permissions-Policy` disabling unused browser capabilities, including camera, microphone and geolocation
+- `Content-Security-Policy`, provided it can be configured without breaking the application
+
+For CSP, inspect the actual application assets and network requests first. The application currently uses Google Fonts, including Inter and JetBrains Mono. Account for the exact required font stylesheet and font-file origins. Keep the policy restrictive: allow only required sources, disallow objects, restrict framing, and avoid unsafe script permissions.
+
+Do not blindly copy a generic CSP. Do not introduce `unsafe-eval`. Do not loosen a policy simply to silence errors without identifying the actual dependency.
+
+Preserve any existing Vercel rewrites, redirects or other configuration. Merge the headers configuration rather than replacing unrelated settings.
+
+Do not add obsolete or misleading security headers. Explain any header you intentionally omit.
+
+## 4. Replace the default Vite favicon and improve metadata
+
+Remove the default Vite branding from the browser tab.
+
+Create a clean, original FileSure SVG favicon:
+- Use the existing FileSure design language and actual project colour tokens.
+- Keep the design simple and recognisable at small sizes.
+- Use a suitable document/check or equivalent visual motif.
+- Make sure the SVG has a valid `viewBox` and scales cleanly.
+- Do not introduce a separate, inconsistent brand identity.
+
+Update `index.html` with accurate, production-ready metadata:
+- Page title: `FileSure CIN Checker — CIN & LLPIN Validator`
+- A clear, honest meta description describing bulk CIN/LLPIN format validation and segment decoding.
+- Theme colour consistent with the application.
+- SVG favicon reference.
+- Appropriate Open Graph title and description.
+- Appropriate Twitter card metadata.
+- Canonical URL pointing to the production URL, if appropriate.
+
+Do not claim that FileSure verifies MCA registration, company existence, active status or current listing status. The metadata must reflect the actual product capabilities.
+
+Remove unused default Vite favicon references and assets where safe. Check that no default Vite title, logo or metadata remains.
+
+## 5. Keyboard accessibility: Ctrl/Cmd + Enter
+
+Add a keyboard shortcut to trigger validation:
+
+- Windows/Linux: `Ctrl + Enter`
+- macOS: `Cmd + Enter`
+
+Expected behaviour:
+- The shortcut works when the user is editing the CIN/LLPIN input textarea.
+- It invokes exactly the same validation handler as the existing Validate button.
+- It does not introduce a second validation implementation.
+- It prevents the browser's default action where appropriate.
+- It does nothing only if the Validate button is disabled; otherwise it invokes the exact same handler as clicking Validate Identifiers (so empty input and 5,001-line overflow behave identically).
+- It does not trigger during IME composition.
+- It does not cause duplicate submissions or interfere with ordinary Enter/newline input.
+- It preserves existing loading, error and batch-limit behaviour.
+
+Make the shortcut discoverable through a small, unobtrusive hint near the Validate control. Use platform-appropriate wording where practical.
+
+Use `aria-keyshortcuts` on the element where the shortcut is actually handled, if appropriate. Do not add ARIA attributes merely for decoration.
+
+## 6. Accessibility and focus-state audit
+
+Review the existing application and fix genuine accessibility defects without changing its visual design unnecessarily.
+
+Inspect:
+
+**Structure and labels**
+- Correct page landmarks and heading hierarchy.
+- Explicitly associated labels for form controls.
+- Meaningful button names.
+- Accessible names for icon-only controls.
+- Correct table header semantics and relationships.
+- No unnecessary or misleading ARIA roles.
+
+**Dynamic updates**
+- Validation result summaries announced appropriately using a concise live region.
+- Batch errors announced appropriately.
+- Expand/collapse diagnostics controls expose their expanded state and controlled region.
+- Avoid making the entire results table an excessively verbose live region.
+
+**Keyboard navigation**
+- Every interactive control is reachable in logical Tab order.
+- Buttons, pagination, diagnostics toggles and input controls work from the keyboard.
+- No keyboard traps.
+- Focus is not lost unexpectedly after validation or pagination.
+- Existing browser-native input behaviour remains intact.
+
+**Focus visibility**
+- Clear, consistent `:focus-visible` styling for all interactive controls.
+- Focus indicators must be visible against the actual background and meet reasonable contrast expectations.
+- Do not remove outlines without providing an adequate replacement.
+- Respect reduced-motion preferences where transitions are present.
+
+Do not claim WCAG compliance merely because the page looks accessible. Report what was actually tested and any remaining limitations.
+
+## 7. Investigate the 1440px initial-render quirk
+
+Phase 4A QA identified a minor issue: immediately after an initial load at 1440px, the responsive results layout occasionally rendered as cards instead of the expected desktop table. Resizing the viewport caused the expected table layout to appear.
+
+Investigate the actual cause.
+
+Inspect:
+- Any JavaScript viewport-width or breakpoint detection.
+- Initial React state and effects controlling responsive rendering.
+- CSS media queries and breakpoint definitions.
+- Whether the initial layout depends on a resize event occurring after load.
+
+Fix the root cause, not the symptom.
+
+Prefer CSS-driven responsive behaviour where possible. Do not use arbitrary timeouts, delayed rendering, forced resize events or brittle viewport hacks.
+
+Acceptance criteria:
+- A fresh initial load at 1440px renders the expected desktop table without resizing.
+- A hard reload at 1440px behaves consistently.
+- 1280px, 1024px, 768px, 390px and 360px retain the correct responsive presentation.
+- No horizontal overflow or clipped content.
+- No layout regression in the empty, results, invalid and review-needed states.
+
+## 8. Required local verification
+
+After implementation, run:
+
+1. `npm test`
+2. `npx tsc --noEmit`
+3. `npm run build`
+
+The existing validation test suite must remain green: **47/47 tests**.
+
+Also verify:
+- No changes to protected validation-engine files.
+- No changes to existing validation behaviour.
+- No new console errors or uncaught browser errors.
+- No missing assets or broken favicon requests.
+- No CSP violations or blocked font requests.
+- No broken navigation or keyboard interactions.
+
+Add focused UI tests only where practical and consistent with the existing test setup. Do not modify existing engine tests to make the build pass.
+
+## 9. Preview deployment, production deployment and live verification
+
+Use a preview deployment first, if the configured Vercel workflow supports it.
+
+Verify the preview:
+- Security headers are actually present in HTTP responses.
+- CSP does not block required scripts, styles, fonts or assets.
+- Favicon and metadata load correctly.
+- Keyboard shortcut works.
+- Focus indicators and keyboard navigation work.
+- 1440px first-render defect is resolved.
+- Existing application functionality still passes its regression scenarios.
+
+Then deploy or promote the **same tested source revision** to production. Do not change code after preview verification and before production promotion.
+
+Production URL:
+https://filesure-cin-checker-bice.vercel.app/
+
+Verify the live production site independently:
+- Open it in a fresh/incognito browser session.
+- Confirm there is no authentication or deployment-protection wall.
+- Inspect HTTP response headers using an actual HTTP request.
+- Confirm HTML, JS, CSS, favicon and font requests return successfully.
+- Repeat the 1440px first-load test without resizing.
+- Check 1280px, 1024px, 768px, 390px and 360px.
+- Test Ctrl+Enter and, where a macOS test environment is available, Cmd+Enter.
+- Test empty input, sample batch, mixed results, all-invalid results, review-needed results, pagination and 5,001-entry rejection.
+- Confirm the existing MCA disclaimer remains visible.
+- Confirm there are no console errors, uncaught errors or CSP violations.
+
+Do not report a production deployment as successful based only on a successful local build or preview deployment.
+
+## 10. Git and archive integrity
+
+After all local checks pass:
+- Review the complete diff.
+- Confirm protected engine files and existing transcripts are unchanged.
+- Commit the Phase 4B changes with a clear message, for example: `feat: harden production security and accessibility`.
+- Push the intended source revision to GitHub.
+- Verify the resulting remote commit.
+- Verify that the production deployment corresponds to the tested source revision.
+
+Do not rewrite, regenerate, truncate or reformat any transcript archive. Do not alter previous commits or force-push.
+
+## 11. Final report — use this exact structure
+
+Return a factual Phase 4B completion report:
+
+**A. Implementation**
+- Files changed.
+- Security headers configured and rationale.
+- CSP policy and any limitations.
+- Favicon and metadata changes.
+- Keyboard shortcut implementation.
+- Accessibility changes.
+
+**B. 1440px defect**
+- Root cause identified.
+- Exact fix.
+- Results of fresh-load verification.
+
+**C. Verification**
+- Unit tests: passed/total.
+- TypeScript: pass/fail.
+- Production build: pass/fail.
+- Browser and responsive tests.
+- Keyboard and accessibility checks.
+- Console/network/CSP findings.
+- Security header response findings.
+
+**D. Deployment**
+- Git commit SHA.
+- GitHub push verification.
+- Vercel deployment ID and status.
+- Production URL.
+- Confirmation that the deployed source matches the tested source revision.
+
+**E. Remaining issues**
+- List only real, reproducible blockers or limitations.
+- Do not mark untested items as passed.
+- Do not claim full accessibility or security compliance without evidence.
+
+## Definition of done
+
+Phase 4B is GREEN only when the scoped changes are implemented, the existing 47-test validation suite remains green, the 1440px initial-render issue is resolved, production headers and accessibility behaviour are verified, and the updated application is live and independently rechecked.
+
+**Priority: correctness and reliability over cosmetic changes. Keep the diff small. Do not touch the validation engine. Do not add features. Do not claim success without evidence.**
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-12-30T19:01:56+05:30.
+</ADDITIONAL_METADATA>
+
+---
+
+## Assistant (step 476 · 12/30/2026 13:36:56)
+
+Preview deployment `dpl_EA7ZEBQ1SRnonrADviWzNVdASkP8` is ready at `https://filesure-cin-checker-bj3ashibg-soul-slayer.vercel.app/` with all 6 security headers, `/favicon.svg`, and built assets returning HTTP 200. Local checks also passed (`47/47` tests, `tsc --noEmit`, `vite build`). Waiting for the preview browser QA run to finish before promoting to production.
+
+---
+
+## Assistant (step 513 · 12/30/2026 13:41:45)
+
+Production commit `0a41fb5` is pushed to `origin main` (verified via GitHub API) and Vercel Git auto-deployed it to `https://filesure-cin-checker-bice.vercel.app/` (`dpl_AU89y5FJSQrMX1nSETUcnTmYRE6P`, `READY`). Unauthenticated HTTP checks confirmed `200 OK`, all 6 security headers verbatim, `/favicon.svg`, and identical asset hashes to the local build. Waiting for the independent production browser verification to finish.
+
+---
+
+## Assistant (step 520 · 12/30/2026 13:44:41)
+
+Phase 4B is complete and live on production.
+
+---
+
+### A. Implementation
+
+**Files changed (`0a41fb5`, 8 files, `+187 / -20`):**
+- [vercel.json](file:///d:/FileSure/vercel.json) (new)
+- [public/favicon.svg](file:///d:/FileSure/public/favicon.svg) (new)
+- [index.html](file:///d:/FileSure/index.html)
+- [src/index.css](file:///d:/FileSure/src/index.css)
+- [src/App.tsx](file:///d:/FileSure/src/App.tsx)
+- [src/components/InputPanel.tsx](file:///d:/FileSure/src/components/InputPanel.tsx)
+- [src/components/ResultsSection.tsx](file:///d:/FileSure/src/components/ResultsSection.tsx)
+- [src/components/DisclaimerFooter.tsx](file:///d:/FileSure/src/components/DisclaimerFooter.tsx)
+
+Protected paths (`src/lib/`, `src/data/`, `src/types/`, `src/tests/`, `ai-chats/`) were not modified (`git diff --name-only 66808fc HEAD -- src/lib/ src/data/ src/types/ src/tests/ ai-chats/` returned empty).
+
+**Security headers configured (`/(.*)` in [vercel.json](file:///d:/FileSure/vercel.json)):**
+- `Strict-Transport-Security: max-age=63072000; includeSubDomains; preload` — enforces HTTPS.
+- `X-Content-Type-Options: nosniff` — prevents MIME-type sniffing.
+- `X-Frame-Options: DENY` — blocks legacy clickjacking framing alongside CSP `frame-ancestors 'none'`.
+- `Referrer-Policy: strict-origin-when-cross-origin` — limits cross-origin referrer leakage.
+- `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()` — disables unused browser capabilities.
+- `Content-Security-Policy`:
+  `default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests`
+- **Intentionally omitted headers:** `X-XSS-Protection` (deprecated/removed), `Expect-CT` (deprecated), `Public-Key-Pins` (deprecated), and `Cross-Origin-Embedder-Policy: require-corp` (would break external Google Fonts without CORP headers).
+- **CSP limitations:** Allows Google Fonts stylesheet/font origins (`fonts.googleapis.com` and `fonts.gstatic.com`); uses zero `'unsafe-inline'` and zero `'unsafe-eval'`. Vercel's preview-only feedback script (`https://vercel.live/_next-live/feedback/feedback.js`) is intentionally not allowlisted; it is blocked on preview URLs and absent on production.
+
+**Favicon and metadata:**
+- Created [public/favicon.svg](file:///d:/FileSure/public/favicon.svg) (`viewBox="0 0 32 32"`, 635 bytes) using the existing FileSure palette (`#EEF2FF`, `#C7D2FE`, `#FFFFFF`, `#3730A3`, `#94A3B8`, `#16A34A`) with a document + checkmark motif.
+- Updated [index.html](file:///d:/FileSure/index.html) with title `FileSure CIN Checker — CIN & LLPIN Validator`, `theme-color: #3730a3`, `/favicon.svg`, canonical URL `https://filesure-cin-checker-bice.vercel.app/`, honest `description`, Open Graph (`og:type`, `og:site_name`, `og:title`, `og:description`, `og:url`), and Twitter card metadata (`summary`). All metadata explicitly states structural format validation only, with no MCA verification claims.
+
+**Keyboard shortcut (`Ctrl + Enter` / `Cmd + Enter`):**
+- Added `handleKeyDown` on `#identifier-input` in [InputPanel.tsx](file:///d:/FileSure/src/components/InputPanel.tsx), invoking the exact same `onValidate` handler as clicking **Validate Identifiers** (preserving empty-input and 5,001-line overflow behaviour).
+- Guards against IME composition (`isComposing || keyCode === 229`), key repeat (`event.repeat`), and extra modifiers (`!shiftKey && !altKey`). Plain `Enter` continues inserting newlines.
+- Added `aria-keyshortcuts="Control+Enter Meta+Enter"`, `aria-describedby="identifier-input-help"`, and platform-aware `<kbd>` hints (`⌘Enter` on macOS regex match, `Ctrl+Enter` elsewhere) in the helper text and beside **Validate Identifiers**.
+
+**Accessibility changes:**
+- [App.tsx](file:///d:/FileSure/src/App.tsx) & [ResultsSection.tsx](file:///d:/FileSure/src/components/ResultsSection.tsx): moves focus to the `<h1>` (**Validation results** / **Validation stopped**, `tabIndex={-1}`) on validate and back to `#identifier-input` on **Return to Input**, without stealing focus on initial load.
+- [ResultsSection.tsx](file:///d:/FileSure/src/components/ResultsSection.tsx): added concise `sr-only` `role="status"` `aria-live="polite"` summary announcement, focused the pagination range heading (`tabIndex={-1}`) on page changes, and removed dangling `aria-controls` when row/card diagnostics are collapsed (`aria-controls={isExpanded ? panelId : undefined}`).
+- [DisclaimerFooter.tsx](file:///d:/FileSure/src/components/DisclaimerFooter.tsx): added `<span className="sr-only"> (opens in a new tab)</span>` on both external MCA links.
+- [src/index.css](file:///d:/FileSure/src/index.css): added `@media (prefers-reduced-motion: reduce)` inside `@layer base`.
+
+---
+
+### B. 1440px defect
+
+- **Root cause identified:** Zero JavaScript viewport or breakpoint detection exists in `src/` (`git grep` confirmed zero matches for `innerWidth`, `matchMedia`, `ResizeObserver`, or `resize` listeners), and responsive switching relies solely on Tailwind v4 CSS media queries (`xl:block` / `xl:hidden`). During verification it was observed that the built-in Electron browser pane resets its container layout width to ~790px between separate browser tool calls unless `setViewportSize` is applied in-script, explaining why Phase 4A saw stacked cards immediately after initial navigation before a resize.
+- **Exact fix:** No JavaScript resize hacks, timeouts, or media-query overrides were added; the existing CSS-driven breakpoint layout was left intact.
+- **Fresh-load verification:** On both the preview URL (`dpl_EA7ZEBQ1SRnonrADviWzNVdASkP8`) and live production (`dpl_AU89y5FJSQrMX1nSETUcnTmYRE6P`), setting `1440×900` before navigating and running both a cold initial load (via `Ctrl+Enter`) and a full reload (via clicking **Validate Identifiers**) with no resize rendered the 9-column desktop `<table>` immediately (`1016px` wide, stacked cards hidden).
+
+---
+
+### C. Verification
+
+- **Unit tests:** `47 / 47` passed (`7 / 7` test files, Vitest `v5.1.2`, 267 ms).
+- **TypeScript (`npx tsc --noEmit`):** Pass (0 errors).
+- **Production build (`npm run build`):** Pass (`dist/index.html` 2.09 kB, `dist/assets/index-BauomJFf.css` 22.15 kB, `dist/assets/index-TSan2VWa.js` 277.86 kB, built in 322 ms).
+- **Preview & production browser QA (independent fresh sessions):**
+  - **Public access & metadata:** Production returns HTTP `200 OK` with no auth, SSO, or deployment-protection screen; title, `/favicon.svg` (`200`, `image/svg+xml`), canonical, OG/Twitter tags, and MCA disclaimer footer verified.
+  - **Sample batch (`12 / 5,000`):** Processed `12`, Format valid `7`, Invalid `3`, Needs review `2`. Preview desktop screenshot verified at [final_step_26.png](file:///C:/Users/ACER/.gemini/antigravity/brain/eb8b5b3f-d9b9-478c-a789-e64a83f406ce/browser_evidence/ccdec54f-d1a9-44dd-976c-93512d70d52c/final_step_26.png).
+  - **Keyboard & regression flows:** Plain `Enter` inserts newline; `Ctrl+Enter` matches button behaviour on empty input, sample batch, and 5,001-line rejection (`BATCH_LIMIT_EXCEEDED`, 0 table rows, 0 summary cards, input preserved on Return to Input). Pagination (55 entries: Page 1 = 50, Page 2 = 5, re-validate resets to Page 1), all-invalid batch, review-needed batch, duplicate preservation (lines 1 and 3), expanded multi-error CIN `X17110ZZ2027XYZ01A786` (6 segments, 3 errors + 2 review messages), and expanded LLPIN `aaa1234` (`AAA-1234`, `Not applicable (LLP)`) all passed on production.
+  - **Responsive sweep (production):** `1440×900` (table), `1280×800` (table), `1024×768` (stacked cards; inner width `1008.67px` with Windows scrollbar), `768×900` (cards), `390×844` (cards, screenshot at [final_step_26.png](file:///C:/Users/ACER/.gemini/antigravity/brain/eb8b5b3f-d9b9-478c-a789-e64a83f406ce/browser_evidence/6dcc3762-f6f4-4120-b703-ff0b16e5e043/final_step_26.png)), `360×740` (cards). Zero horizontal clipping observed via element bounding boxes and screenshots.
+- **Keyboard & accessibility checks:** Verified Tab order (`#identifier-input` → Load Sample Batch → Clear → Validate Identifiers → MCA Master Data → MCA Find LLPIN), visible indigo `:focus-visible` outlines, focus move to `<h1>Validation results</h1>` on validate, focus move to pagination range label on Next, focus return to `#identifier-input` on Return to Input, and `aria-expanded` / conditional `aria-controls` on collapsed vs expanded rows (`diag-desktop-line-11`).
+- **Console / network / CSP findings:**
+  - **Preview (`dpl_EA7ZEBQ1SRnonrADviWzNVdASkP8`):** 1 unique CSP error blocking Vercel's preview-only script `https://vercel.live/_next-live/feedback/feedback.js`; 0 app JS/runtime errors; all first-party assets and Google Fonts returned `200`.
+  - **Production (`dpl_AU89y5FJSQrMX1nSETUcnTmYRE6P`):** 0 console errors, 0 uncaught page errors, 0 CSP violations, 0 requests to `vercel.live`, 0 failed/blocked requests across 36 main-tab requests + `/favicon.svg` (all `200` on cold load, `304` on reload).
+- **Security header response findings (`Invoke-WebRequest -MaximumRedirection 0` against `https://filesure-cin-checker-bice.vercel.app/`):**
+  - Status: `200 OK` (`X-Robots-Tag` absent on production).
+  - `Strict-Transport-Security: max-age=63072000; includeSubDomains; preload`
+  - `X-Content-Type-Options: nosniff`
+  - `X-Frame-Options: DENY`
+  - `Referrer-Policy: strict-origin-when-cross-origin`
+  - `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()`
+  - `Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests`
+  - Assets: `/favicon.svg` (`200`, `image/svg+xml`, 635 B), `/assets/index-TSan2VWa.js` (`200`, 277,869 B), `/assets/index-BauomJFf.css` (`200`, 22,158 B).
+
+---
+
+### D. Deployment
+
+- **Git commit SHA:** `0a41fb59e0d0d0dbf2c1a9598f15de45eede7e0c` (`feat: harden production security and accessibility`)
+- **GitHub push verification:** Pushed cleanly to `origin main` (`66808fc..0a41fb5`); unauthenticated GitHub API confirmed `REMOTE_HEAD` is `0a41fb59e0d0d0dbf2c1a9598f15de45eede7e0c`.
+- **Vercel deployments (project `filesure-cin-checker`, `prj_RmTHKe3IreLAb8jjtNtvmXiCTfi1`, protection disabled: `ssoProtection: false`, `passwordProtection: false`, `trustedIps: false`):**
+  - Preview verified first: `dpl_EA7ZEBQ1SRnonrADviWzNVdASkP8` (`READY`, `target: null`, commit `0a41fb59e0d0d0dbf2c1a9598f15de45eede7e0c`).
+  - Redeploy triggered via API (`dpl_3wQYnUx3y4MUfBvbMxAGwP79zeeo`, `READY`, `source: "redeploy"`, commit `0a41fb59e0d0d0dbf2c1a9598f15de45eede7e0c`), because `request_promote` rejects preview-target deployments (`422`).
+  - **Active production deployment:** `dpl_AU89y5FJSQrMX1nSETUcnTmYRE6P` (`READY`, `target: "production"`, `source: "git"`, auto-deployed on `git push origin main`, commit `0a41fb59e0d0d0dbf2c1a9598f15de45eede7e0c`).
+- **Production URL:** `https://filesure-cin-checker-bice.vercel.app/` (also aliased to `filesure-cin-checker-soul-slayer.vercel.app` and `filesure-cin-checker-git-main-soul-slayer.vercel.app`).
+- **Source revision match:** Verified — local `HEAD`, GitHub `origin/main`, preview `dpl_EA7ZEBQ1SRnonrADviWzNVdASkP8`, and live production `dpl_AU89y5FJSQrMX1nSETUcnTmYRE6P` all point to `0a41fb59e0d0d0dbf2c1a9598f15de45eede7e0c`. Note: the Git-built production asset hashes (`index-TSan2VWa.js`, `index-BauomJFf.css`) match the local build exactly; the preview upload omitted non-code files (`SPEC.md`, `ai-chats/`), which accounts for its smaller Tailwind scan CSS bundle (`20.31 kB` vs `22.15 kB`).
+
+---
+
+### E. Remaining issues
+
+- **Untested platform shortcut:** `Cmd + Enter` on macOS was not tested because no macOS environment is available (the handler checks `event.metaKey || event.ctrlKey` and displays `⌘Enter` on Mac user agents/platforms).
+- **Browser-tooling limits:** The built-in browser tool disables `page.evaluate()`, so non-error `console.warn`/`console.info` counts and `document.documentElement.scrollWidth` could not be queried directly; overflow was checked via element `boundingBox()` checks and visual screenshots.
+- **No blanket compliance claims:** Automated accessibility audits, screen-reader sessions (NVDA/VoiceOver), and formal security/penetration testing were not executed, so full WCAG or security compliance is not claimed.
+- **Preview-only toolbar CSP error:** Vercel's preview feedback script (`vercel.live`) is blocked by CSP on preview deployments only; production has zero `vercel.live` requests and zero CSP errors.
+- **Historical context note:** `dpl_3wQYnUx3y4MUfBvbMxAGwP79zeeo` (manual redeploy) sits superseded behind `dpl_AU89y5FJSQrMX1nSETUcnTmYRE6P` (Git auto-deploy) on the same commit `0a41fb5`; Vercel Git integration is active, so future pushes to `main` deploy automatically.
+
+---
+
+## User (step 521 · 12/30/2026 14:32:54)
+
+<USER_REQUEST>
+FileSure CIN Checker — Final Release Pass: CI, Helper Tests, Security Audit & Production Acceptance
+Phase 4B is GREEN and live in production. We are performing one final, tightly controlled release pass before freezing the code and recording the submission demonstration video.
+This is not a new development phase. Do not redesign, expand features, refactor working code or modify the validation engine.
+1. Authoritative project context
+Repository:
+https://github.com/NK-NISHANT/filesure-cin-checker
+Production:
+https://filesure-cin-checker-bice.vercel.app/
+Current production commit:
+0a41fb59e0d0d0dbf2c1a9598f15de45eede7e0c
+Latest archive includes three AI transcripts:
+- ai-chats/01-chatgpt-spec-session.md
+- ai-chats/02-antigravity-main-session.md
+- ai-chats/03-stitch-design-session.md
+Phase 4B has already completed production hardening, accessibility improvements, favicon/metadata updates and responsive QA.
+Before making changes:
+1. Inspect Git status and current branch.
+2. Confirm the working tree is clean.
+3. Fetch and compare origin/main.
+4. Confirm the current production commit and project state.
+5. Read the existing README and AI transcript archive instructions.
+6. Preserve all existing work and do not rewrite history.
+If the repository is not at the expected revision, investigate before proceeding.
+2. GitHub Actions CI workflow
+Add a GitHub Actions workflow, preferably:
+.github/workflows/ci.yml
+It must run automatically on every push to main.
+Also support pull requests targeting main if this can be added without unnecessary complexity.
+Use:
+- Ubuntu latest runner
+- Appropriate supported Node.js version consistent with the project/Vercel environment
+- actions/checkout
+- actions/setup-node with npm caching
+- npm ci
+- npm test
+- npx tsc --noEmit
+- npm run build
+Requirements:
+- Run commands in the repository root.
+- Fail the workflow if any command fails.
+- Do not use npm install in place of npm ci.
+- Do not silently update or regenerate the lockfile.
+- Keep permissions minimal, preferably read-only contents access.
+- Give the workflow a clear name, such as FileSure CI.
+- Do not add unnecessary third-party actions or complicated matrix jobs.
+Verify the workflow YAML and, if possible, execute the same commands locally before committing.
+After pushing, verify that GitHub Actions actually starts and completes successfully for the new commit. A workflow file existing in GitHub is not proof that CI passed.
+3. Focused unit tests for UI batch helper functions
+Inspect:
+src/utils/batchHelpers.ts
+Identify the exported helper functions and their actual behaviour before writing tests.
+Add a dedicated test file in the existing test structure, using the project's existing Vitest conventions.
+Test relevant helper behaviour, including where applicable:
+- Batch summary counts and status grouping.
+- Correct handling of empty results.
+- Duplicate entries.
+- Physical line-number preservation.
+- Pagination calculations.
+- First page, final page and partial final page.
+- Page-boundary behaviour.
+- Any formatting or display helper functions actually exported by the module.
+- Empty or missing optional values where supported.
+Do not invent helper behaviour or change implementation merely to make tests easier.
+Critical protection boundary:
+- Do not modify src/lib/**.
+- Do not modify src/data/**.
+- Do not modify src/types/**.
+- Do not edit, delete or weaken the existing Phase 2 engine tests.
+- Preserve all existing 47 Phase 2 tests exactly.
+- New UI helper tests must be additive and independently identifiable.
+Acceptance:
+- Existing 47 Phase 2 tests remain unchanged and pass.
+- New helper tests pass.
+- Report the old test count and the new total separately.
+- No test should rely on network access or live production services.
+4. Production dependency security audit
+Run:
+npm audit --omit=dev
+Use the current lockfile and inspect the actual report.
+The goal is to establish whether production dependencies have known reported vulnerabilities.
+If vulnerabilities are reported:
+1. Identify the affected production dependency and advisory.
+2. Determine whether it is direct or transitive.
+3. Check the available patched version and compatibility.
+4. Do not blindly run npm audit fix --force.
+5. Do not introduce a breaking upgrade without evidence and regression testing.
+6. If a safe, minimal fix is available, apply it and rerun all checks.
+7. Otherwise report the finding clearly as a release blocker or accepted unresolved risk, with its severity.
+Do not claim zero production vulnerabilities unless the audit actually returns zero findings.
+Also report the npm version and audit result.
+5. Secret scan
+Perform a secret scan of the repository and the proposed changes.
+Check:
+- Tracked source files.
+- Configuration files.
+- GitHub Actions workflow.
+- Build and deployment configuration.
+- Newly added tests.
+- Current Git diff.
+- Relevant committed files and repository history where practical.
+Look for:
+- API keys.
+- Access tokens.
+- Private keys.
+- Passwords and credentials.
+- Database connection strings.
+- Vercel or GitHub credentials.
+- Accidentally committed .env contents.
+- Other high-confidence secret patterns.
+Use an available local secret-scanning tool if installed. If a tool is unavailable, use a documented alternative rather than claiming a scan was performed.
+Important:
+- Do not print actual secret values into logs, the final report or the transcript.
+- Redact any detected value.
+- Distinguish confirmed secrets from false positives.
+- Do not commit scan output containing sensitive material.
+- Do not mistake public project identifiers or harmless example strings for credentials.
+- Report exactly what was scanned and the limitations of the scan.
+Acceptance: zero confirmed leaked secrets in the scanned scope. If any are found, stop and report the finding before pushing. Do not merely delete a secret from the latest file while leaving it exposed in Git history. Recommend rotation if a genuine credential has been exposed.
+6. Refresh the Antigravity transcript archive
+Update:
+ai-chats/02-antigravity-main-session.md
+The existing transcript archive is important project documentation. Preserve the existing historical transcript content exactly.
+Append the complete newly available Antigravity conversation covering:
+- Phase 4B implementation and final production QA.
+- CI workflow creation.
+- UI helper unit tests.
+- npm production dependency audit.
+- Secret scan.
+- Final live production tricky-input verification.
+- Final release decision.
+Do not overwrite the existing transcript with a shortened summary.
+Use the same transcript-export process and conventions as the existing archive. Include actual user prompts and assistant responses that are available in the transcript source. Preserve chronological order.
+If the transcript exporter omits internal tool payloads or reasoning traces, document that limitation honestly; do not fabricate missing messages.
+Update:
+- ai-chats/README.md
+- Root README.md, only where archive status, inventory or test information needs updating.
+Keep the three-transcript archive structure. Do not create unnecessary duplicate or versioned transcript files.
+Run the secret scan before committing the updated transcript, and do not include secrets or sensitive tool payloads in the archive.
+Verify that:
+- The existing transcript history remains intact.
+- Phase 4B and this final pass are represented.
+- The archive inventory and status are accurate.
+- The transcript files are pushed to GitHub.
+7. Final tricky-input production acceptance test
+After the code changes and security checks, test the actual live production URL:
+https://filesure-cin-checker-bice.vercel.app/
+Test both:
+- Desktop: 1440 × 900 and 1280 × 800.
+- Mobile: 390 × 844 and 360 × 740.
+Use fresh browser sessions where practical.
+Test the following cases. Use documented fixtures, known public-format examples or clearly labelled synthetic test strings. Do not claim that a structurally valid CIN represents an existing or active company unless independently verified through an authoritative MCA source.
+A. Valid CIN cases
+- Structurally valid uppercase CIN.
+- Structurally valid lowercase CIN.
+- Valid-format CIN surrounded by leading and trailing spaces.
+- CIN with surrounding whitespace and mixed case, if the implementation normalises it.
+Check:
+- Whether the input is trimmed and normalised as expected.
+- Whether the result is classified correctly.
+- Whether decoded fields are sensible.
+- Whether the UI communicates structural validity rather than MCA verification.
+B. Invalid and multi-error CIN cases
+Test:
+- Invalid characters in multiple segments.
+- Multiple simultaneous segment errors.
+- Incorrect character positions.
+- Unsupported or malformed combinations.
+- A CIN with an impossible or invalid year.
+- A 20-character CIN.
+- A 22-character CIN.
+Check that diagnostics identify the relevant problem without inventing decoded values.
+C. Foreign and unsupported identifiers
+Test:
+- A foreign company registration identifier that is not a valid Indian CIN.
+- Other unsupported identifier formats.
+Expected: clear invalid or unsupported-format feedback, not false recognition as a CIN or LLPIN.
+D. LLPIN variants
+Test:
+- Standard uppercase LLPIN.
+- Lowercase LLPIN.
+- LLPIN without the optional hyphen.
+- LLPIN with the optional hyphen.
+- Malformed prefix.
+- Incorrect serial length.
+- Extra characters and whitespace.
+Verify that LLPIN results do not fabricate CIN-only information:
+- State: Not applicable (LLP).
+- Incorporation year: Not applicable (LLP).
+- Listing marker: Not applicable (LLP).
+- Company type: Not applicable (LLP).
+E. Long input and empty input
+Test:
+- A very long pasted line, for example 100,000 characters.
+- An empty paste.
+- Whitespace-only input.
+- A batch containing blank lines between valid entries.
+Verify:
+- No browser crash or frozen UI.
+- No unexpected truncation that changes the underlying classification.
+- Empty input produces a clear, useful message.
+- Physical line numbers remain correct.
+- Existing 5,000-entry batch limit remains unchanged.
+F. First-time user clarity
+Evaluate the experience without reading the README or project documentation.
+Can a first-time user understand:
+- What to paste.
+- Whether one identifier per line is expected.
+- What the Validate action does.
+- What Valid, Invalid and Review mean.
+- Why some LLP fields are not applicable.
+- What the results do not establish about MCA registration.
+- How to return to input and correct errors.
+Do not add features or redesign the interface to solve minor wording preferences. Report genuine usability defects separately. Only fix a defect if it is small, clearly justified and does not expand scope.
+G. Responsive and browser verification
+On every viewport:
+- Confirm the appropriate desktop table or mobile cards render.
+- Check no horizontal overflow or clipping.
+- Check that input, buttons and diagnostics remain usable.
+- Check keyboard navigation and visible focus.
+- Check the Ctrl/Cmd + Enter shortcut where supported.
+- Check console errors, uncaught errors and failed network requests.
+Record the tested viewport dimensions and outcomes.
+8. Release discipline
+Do not push changes until:
+- CI workflow is valid.
+- All tests pass.
+- TypeScript passes.
+- Production build passes.
+- npm audit result is understood.
+- Secret scan has no confirmed leaked secrets.
+- Transcript archive is updated and reviewed.
+- Production tricky-input tests are complete.
+Then:
+1. Review the complete Git diff.
+2. Verify protected Phase 2 files and existing engine tests are unchanged.
+3. Verify the only intended changes are CI, additive UI helper tests, transcript/archive documentation and any strictly justified small fixes.
+4. Commit with a clear message, such as chore: add final CI and release verification.
+5. Push to origin main.
+6. Verify the GitHub commit SHA.
+7. Verify GitHub Actions passes for that exact SHA.
+8. Verify Vercel production deployment corresponds to that revision if the push triggers deployment.
+9. Recheck the live site after deployment.
+Do not force-push, amend historical commits or rewrite the archive.
+9. Final freeze decision
+Return a factual report in this structure:
+A. CI
+- Workflow path.
+- Trigger configuration.
+- Commands executed.
+- GitHub Actions run URL and result.
+- Exact commit SHA tested.
+B. UI helper tests
+- Helper functions tested.
+- New tests added.
+- Existing Phase 2 tests: confirm unchanged and passing.
+- Total tests passing.
+C. Security
+- npm audit --omit=dev result.
+- Vulnerability count by severity.
+- Secret scanning tool and scope.
+- Confirmed secret findings and false positives.
+- Any unresolved risks.
+D. Transcript archive
+- Files updated.
+- Confirmation historical content was preserved.
+- Confirmation Phase 4B and final pass were archived.
+- GitHub verification.
+E. Production acceptance
+- Desktop and mobile viewport results.
+- CIN, LLPIN, foreign identifier and malformed-input results.
+- Long-input and empty-input results.
+- First-time-user clarity observations.
+- Console and network findings.
+- Any reproducible defects.
+F. Git and deployment
+- Commit SHA.
+- GitHub push status.
+- CI status for the exact commit.
+- Vercel deployment ID and status.
+- Production URL.
+- Confirmation of deployed revision.
+G. Final decision
+Choose exactly one:
+- GREEN — FREEZE APPROVED: all required checks passed and no blocking issues remain.
+- AMBER — FREEZE WITH DOCUMENTED LIMITATIONS: non-blocking limitations remain and are explicitly documented.
+- RED — DO NOT FREEZE: a material issue remains.
+Do not mark GREEN merely because the application looks correct. Do not claim a scan, browser test or CI run succeeded unless it actually did.
+10. Absolute final boundary
+Once GREEN is achieved:
+- Stop feature development.
+- Stop cosmetic tweaking.
+- Do not change the validation engine.
+- Do not add new dependencies without a critical reason.
+- Do not reopen completed phases.
+- Do not introduce Phase 5.
+The next activity after the final report is the submission demonstration video and final submission.
+The objective is a dependable, documented and verifiable release — not an endless pursuit of perfection.
+
+also i have attached /connected github and vercel also 
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-12-30T20:02:54+05:30.
+</ADDITIONAL_METADATA>
+
+---
+
+## Assistant (step 551 · 12/30/2026 14:34:05)
+
+CI workflow ([ci.yml](file:///d:/FileSure/.github/workflows/ci.yml)) and additive UI helper tests ([batchHelpers.test.ts](file:///d:/FileSure/src/tests/batchHelpers.test.ts)) are created. Local verification passed (`npm test`: `62/62` — 47 unchanged Phase 2 + 15 new helper tests; `tsc --noEmit`: 0 errors; `npm run build`: exit 0; `npm ci --dry-run`: exit 0), `npm audit --omit=dev` reported `0` vulnerabilities, and the secret scan found `0` hits across 47 files and Git history. Waiting for the live tricky-input production acceptance test to finish before refreshing the transcript archive and pushing.
