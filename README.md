@@ -1,23 +1,105 @@
 # FileSure CIN Checker
 
-Deterministic, client-side format validator and decoder for domestic Indian **CIN** (Corporate Identity Number) and **LLPIN** (Limited Liability Partnership Identification Number) identifiers.
+Client-side bulk structural validator and decoder for domestic Indian **CIN** (Corporate Identity Number) and **LLPIN** (Limited Liability Partnership Identification Number) identifiers.
 
-> **Disclaimer:** A format-valid result confirms structural compliance and recognised code lookup only. It does **not** verify company existence, MCA registration, active status, or current listing status. Verify entities through the [Ministry of Corporate Affairs (MCA)](https://www.mca.gov.in/content/mca/global/en/mca/master-data/MDS.html).
+## Live Application
 
-## Status
+- **Production URL:** [https://filesure-cin-checker-bice.vercel.app](https://filesure-cin-checker-bice.vercel.app)
+- **GitHub Repository:** [https://github.com/NK-NISHANT/filesure-cin-checker](https://github.com/NK-NISHANT/filesure-cin-checker)
 
-- **Phase 2 complete:** Pure TypeScript validation engine, provenance-tracked reference dictionaries, canonical [SPEC.md](./SPEC.md) v1.1, and Vitest TDD suite.
-- **Phase 3 pending:** Responsive React interface (with `Load Sample Batch` control), browser audit, and deployment.
+## Validation Disclaimer
 
-## Stack
+FileSure CIN Checker performs **structural format validation and recognised code decoding only**. A format-valid result does **not** verify company existence, Ministry of Corporate Affairs (MCA) registration, active status, or current listing status.
 
-- Vite, React, TypeScript (`strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`)
-- Tailwind CSS v4
-- Vitest
+A CIN's `L` / `U` character is an **encoded listing marker** inside the identifier, not live stock-exchange listing verification. Foreign entity identifiers (FCRN / FLLPIN) are outside domestic CIN/LLPIN validation scope.
 
-## Commands
+For authoritative entity verification, consult the official MCA services:
+
+- [MCA Master Data](https://www.mca.gov.in/content/mca/global/en/mca/master-data/MDS.html)
+- [MCA Find LLPIN](https://www.mca.gov.in/content/mca/global/en/mca/fo-llp-services/find-llpin.html)
+
+## Features
+
+- Bulk multiline paste (one identifier per physical line) with a live nonblank-entry counter
+- Automatic detection of domestic CIN, domestic LLPIN, foreign-shaped hints (FCRN/FLLPIN), and unrecognised strings
+- Structural validation and partial-safe decoding (all 6 CIN segments when length is 21; prefix, serial number, and formatted ID for LLPIN)
+- Segment-level diagnostics with exact error and review codes (`invalid > review > valid` precedence)
+- Distinct statuses: **Format valid**, **Invalid**, and **Needs review** (unknown codes, pre-1850 years, all-zero NIC/ROC/LLPIN serial)
+- Provenance-aware state/UT and company-type badges (`Legacy`, `Alias`, `Secondary`) — `LA` (Ladakh) intentionally omitted pending evidence; `FLC` preserved per MoSPI ASI Manual
+- Duplicate preservation and original 1-based physical line numbers across ignored blank lines
+- Hard **5,000 nonblank-entry limit** (`BATCH_LIMIT_EXCEEDED` rejects oversized batches with zero partial results)
+- **50 results per page** pagination (resetting to page 1 on re-validation)
+- **Load Sample Batch** and **Clear** controls
+- Responsive layout: 9-column desktop table (`>= 1280px`) and stacked cards (`< 1280px`, tested down to `360px`)
+- 100% browser-local processing with no backend, database, authentication, external API, or AI dependency during validation
+
+## Architecture
+
+The validation engine is strictly decoupled from React so every rule can be tested headlessly in Node with Vitest:
+
+- **UI:** React 19 + Vite + Tailwind CSS v4 (design tokens mapped via `@theme` in `src/index.css`) + Lucide React
+- **Type safety:** TypeScript strict mode (`strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`)
+- **Validation engine (`src/lib/`):** Pure, deterministic functions accepting an injected `referenceYear` (supplied by the UI via `getIndiaReferenceYear()` using `Asia/Kolkata`)
+- **Reference data (`src/data/`):** Prototype-safe `ReadonlyMap` dictionaries with explicit source provenance metadata
+- **Tests (`src/tests/`):** Vitest TDD suite covering normalization, detection, segment slicing, CIN/LLPIN validation, reference provenance, batch limits, timezone boundaries, Unicode/homoglyphs, and stress tests
+- **Hosting:** Vercel static production deployment (`dist/`)
+
+```text
+filesure-cin-checker/
+├── ai-chats/
+│   ├── README.md
+│   ├── 02-antigravity-main-session.md
+│   └── 03-stitch-design-session.md
+├── src/
+│   ├── components/
+│   │   ├── BatchErrorBanner.tsx
+│   │   ├── BatchSummary.tsx
+│   │   ├── DisclaimerFooter.tsx
+│   │   ├── EmptyOverview.tsx
+│   │   ├── Header.tsx
+│   │   ├── InputPanel.tsx
+│   │   ├── ResultDiagnostics.tsx
+│   │   ├── ResultsSection.tsx
+│   │   └── StatusBadges.tsx
+│   ├── data/
+│   │   ├── companyTypes.ts
+│   │   ├── referenceMetadata.ts
+│   │   └── stateCodes.ts
+│   ├── lib/
+│   │   ├── decodeCIN.ts
+│   │   ├── detectIdentifier.ts
+│   │   ├── normalizeInput.ts
+│   │   ├── parseCINSegments.ts
+│   │   ├── processBatch.ts
+│   │   ├── validateCIN.ts
+│   │   └── validateLLPIN.ts
+│   ├── tests/
+│   │   ├── detectIdentifier.test.ts
+│   │   ├── normalizeInput.test.ts
+│   │   ├── parseCINSegments.test.ts
+│   │   ├── processBatch.test.ts
+│   │   ├── referenceData.test.ts
+│   │   ├── validateCIN.test.ts
+│   │   └── validateLLPIN.test.ts
+│   ├── types/
+│   │   └── identifier.ts
+│   ├── utils/
+│   │   └── batchHelpers.ts
+│   ├── App.tsx
+│   ├── index.css
+│   └── main.tsx
+├── index.html
+├── package.json
+├── SPEC.md
+├── tsconfig.json
+└── vite.config.ts
+```
+
+## Local Setup
 
 ```bash
+git clone https://github.com/NK-NISHANT/filesure-cin-checker.git
+cd filesure-cin-checker
 npm install
 npm test
 npx tsc --noEmit
@@ -25,11 +107,8 @@ npm run build
 npm run dev
 ```
 
-## Project Layout
+## AI Conversation Archive
 
-- `src/types/` — Discriminated TypeScript result contracts and operational constants
-- `src/data/` — State/UT codes, company types, and evidence provenance metadata
-- `src/lib/` — Framework-independent normalization, detection, parsing, validation, and batch processing
-- `src/tests/` — Golden and edge-case Vitest unit tests
-- `ai-chats/` — Unedited AI conversation transcripts (see `ai-chats/README.md`)
-- `SPEC.md` — Canonical Technical Specification v1.1
+Per the take-home submission requirements, [`ai-chats/`](./ai-chats/) stores unedited Markdown transcripts of the AI conversations used to design, review, build, and deploy this project.
+
+**Archive status: Incomplete** — see [`ai-chats/README.md`](./ai-chats/README.md) for the exact inventory and remaining manual export(s) required before submission (specifically the complete ChatGPT specification chat including user prompts, plus the closing Phase 4A response).
