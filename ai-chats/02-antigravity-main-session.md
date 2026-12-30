@@ -2,7 +2,7 @@
 
 - **Conversation ID:** `eb8b5b3f-d9b9-478c-a789-e64a83f406ce`
 - **Export source:** Local Antigravity `transcript_full.jsonl` (verbatim `USER_INPUT` and visible `PLANNER_RESPONSE` entries; internal reasoning traces and raw tool JSON payloads omitted)
-- **Coverage note:** Includes all 9 user prompts (Turns 1–9) and all visible assistant messages recorded up to Turn 9 Phase 4A execution. The final Phase 4A closing report itself was not yet written when this file was generated.
+- **Coverage:** Includes all 10 user prompts (Turns 1–10) and all 11 visible assistant replies through the Phase 4A closing report. (This closing archive-commit reply is appended only after the commit itself.)
 
 ---
 
@@ -1922,4 +1922,109 @@ The current local time is: 2026-12-30T15:52:23+05:30.
 Production deployment **`dpl_3TwY538phjpyTGaJjKPcMaKv2nRJ`** is **`READY`** on Vercel at **https://filesure-cin-checker-bice.vercel.app/** with deployment protection disabled (`ssoProtection: false`, `passwordProtection: false`). An unauthenticated HTTP check confirmed `200 OK` on the HTML and both compiled JS/CSS assets with no redirects or login gates.
 
 A production browser QA tester is now executing Scenarios A–H directly on the live HTTPS site; once it finishes, I'll complete the README update, audit the `ai-chats/` transcript archive, commit/push, and deliver the Phase 4A report. *(Note: Vercel currently has no GitHub Login Connection linked on your account, so I created the single `filesure-cin-checker` project and deployed the exact `017ee18` source files directly—I'll include the one-step instructions to link GitHub for automatic pushes.)*
+
+---
+
+## Assistant (step 399 · 12/30/2026 10:30:11)
+
+### Phase 4A Gate Status: **AMBER**
+
+Application is **live, publicly accessible over HTTPS without authentication, and verified end to end across Scenarios A–H**, and `README.md` + available verbatim transcripts are pushed to public GitHub. Gate is **AMBER** (not GREEN) because:
+1. The **complete ChatGPT specification transcript** (with all user prompts) is still missing from `ai-chats/`.
+2. **Vercel–GitHub auto-deploy link** could not be attached automatically because your Vercel account has no GitHub Login Connection linked yet (`git_namespaces` returned `[]`).
+
+---
+
+### Deployment
+- **Vercel project:** `filesure-cin-checker` (`prj_RmTHKe3IreLAb8jjtNtvmXiCTfi1`, team `SoulSlayer`, framework `vite`, Node `24.x`, root dir `/`, install `npm install`, build `npm run build`, output `dist`, no serverless functions)
+- **Production URL:** https://filesure-cin-checker-bice.vercel.app *(also aliased at `https://filesure-cin-checker-soul-slayer.vercel.app`)*
+- **Deployment ID:** `dpl_3TwY538phjpyTGaJjKPcMaKv2nRJ`
+- **Commit SHA deployed:** `017ee18284e28e76059c7c60ccedbdc6c74e72a2` (`main`)
+- **Deployment status:** `READY` (`target: "production"`, `aliasError: null`, built in ~16 s)
+- **Deployment protection status:** Disabled (`ssoProtection.enabled: false`, `passwordProtection.enabled: false`, `trustedIps.enabled: false`)
+- **GitHub auto-deploy link:** **Not yet linked** — Vercel returned `400 bad_request: "You need to add a Login Connection to your GitHub account first."` Deployed the exact `017ee18` source files directly to the single `filesure-cin-checker` project (no duplicate projects created).
+
+---
+
+### Public Accessibility
+- **Unauthenticated HTTP check (no cookies/tokens, redirects disabled):**
+  - `GET https://filesure-cin-checker-bice.vercel.app/` → **`200 OK`**, `text/html; charset=utf-8`, `<title>FileSure CIN Checker</title>` present, no `Location` redirect, no Vercel login/SSO/password screen.
+  - `GET /assets/index-BHEWrn8e.js` → **`200 OK`**, `application/javascript; charset=utf-8` (`275,650` bytes).
+  - `GET /assets/index-AyftThH3.css` → **`200 OK`**, `text/css; charset=utf-8` (`19,914` bytes).
+- **Fresh browser check:** Loaded directly over HTTPS with zero redirects or sign-in walls.
+
+---
+
+### Production QA (`https://filesure-cin-checker-bice.vercel.app/`)
+
+| Scenario | Result | Observed Evidence |
+|---|---|---|
+| **A. Empty state** | **PASS** | Initial workspace rendered (`0 / 5,000 nonblank entries`, `Clear` disabled, no fabricated results). Empty submit stayed on input with inline notice. `Load Sample Batch` enabled `Clear`; `Clear` emptied input and reset counter. |
+| **B. Sample batch** | **PASS** | Counter: `12 / 5,000 nonblank entries` (14 physical lines). Summary: `Processed 12 / Format valid 7 / Invalid 3 / Needs review 2`. `Reference year: 2026 (Asia/Kolkata)`. Line numbers: `1, 2, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14` (duplicates kept on lines 1 & 9). Badges: `Alias` (`TG`), `Legacy` (`OR`), `Secondary` (`CT`). |
+| **C. Expanded CIN diagnostics** | **PASS** | Line 11 (`X17110ZZ2027XYZ01A786`): Original/Normalized input, 6-segment breakdown (`Listing — (invalid)`, `NIC 17110`, `State ZZ Unknown`, `Inc. year — (invalid)`, `Type XYZ Unknown`, `ROC — (invalid)`), no fabricated decoded values, exact error/review codes (`CIN_INVALID_LISTING_MARKER`, `CIN_UNKNOWN_STATE_CODE`, `CIN_FUTURE_YEAR`, `CIN_UNKNOWN_COMPANY_TYPE_CODE`, `CIN_INVALID_ROC_NUMBER`). |
+| **D. Expanded LLPIN diagnostics** | **PASS** | Line 7 (`aaa1234`): Original `aaa1234`, Normalized `AAA1234`, Prefix `AAA`, Serial `1234`, Formatted `AAA-1234`, `"Not applicable (LLP)"` for listing, state, year, and company type. |
+| **E. Pagination** | **PASS** | 55 valid alternating lines: Page 1 showed `50` rows (`1–50 of 55`), `Next` → Page 2 showed `5` rows (`51–55 of 55`), return & re-validate reset to Page 1 (`50` rows). |
+| **F. 5,001-entry rejection** | **PASS** | Counter `5,001 / 5,000 nonblank entries` + red alert. Submit showed `BATCH_LIMIT_EXCEEDED`, `"Batch limit exceeded"`, `"Remove 1 entry"` (singular confirmed live), `0` summary cards, `0` tables/rows. `Return to Input` preserved all 5,001 lines. |
+| **G. Responsive layout (6 viewports)** | **PASS** | Zero horizontal overflow at `1440×900`, `1280×800`, `1024×768`, `768×900`, `390×844`, and `360×740`. 9-column table unclipped at `1440px` and `1280px`; stacked cards with readable diagnostics at `1024px`, `768px`, `390px`, and `360px`. |
+| **H. Console & network** | **PASS (warnings note)** | `0` console errors, `0` uncaught errors, `6/6` HTTP requests `200` (HTML, JS, CSS, Google Fonts CSS + `Inter` & `JetBrains Mono` `.woff2`). Non-error `console.warn` messages are not separately exposed by the browser test pane. |
+
+- Host-verified screenshot inspected: [final_step_24.png](file:///C:/Users/ACER/.gemini/antigravity/brain/eb8b5b3f-d9b9-478c-a789-e64a83f406ce/browser_evidence/2e38c000-2902-454e-8480-d8e899e78eed/final_step_24.png) (live production site, `5,001 / 5,000` warning state).
+- Minor note on Scenario G: the tester observed that immediately after an initial resize + reload at `1440×900`, the first render showed stacked cards until viewport resize re-applied on the loaded page, after which `1440×900` and `1280×800` consistently rendered the 9-column table.
+- **Not tested:** non-error `console.warn` inspection (browser pane limit).
+
+---
+
+### Build and Tests
+Freshly run prior to committing (`exit 0`):
+- **Vitest (`v5.1.2`):** **7 passed (7) files, 47 passed (47) tests, 0 failed** (303 ms)
+- **TypeScript (`tsc --noEmit`):** **0 errors**
+- **Vite build (`v8.4.6`):** **0 errors** (`dist/index.html` 0.76 kB, CSS 21.70 kB, JS 275.65 kB in 453 ms)
+- **Production console errors:** `0`
+- **Production uncaught runtime errors:** `0`
+
+---
+
+### Repository
+- **Final commit SHA:** `19e3f16df79f2946d8caf033e176c6ec551b7229` (`19e3f16` — `docs: update README with live URL and archive AI transcripts`)
+- **README updated:** Yes — [README.md](file:///d:/FileSure/README.md) now links the live production URL, public GitHub repo, real architecture/layout, local setup, MCA disclaimer & links, and honest archive status (no unsupported claims).
+- **Public GitHub verification:** Unauthenticated GitHub API confirmed `REMOTE_HEAD === 19e3f16df79f2946d8caf033e176c6ec551b7229`, `README.md` (`5,856` bytes), and `ai-chats/` (`02-antigravity-main-session.md`, `03-stitch-design-session.md`, `README.md`).
+- **Engine unchanged:** `git diff --name-only 2b3150f -- src/lib/ src/data/ src/types/ src/tests/` returned empty.
+- **Cleanliness:** No `.env*`, `node_modules/`, `dist/`, `SPEC.v1.0.raw.md`, or secrets committed (secret regex scan: `0` hits across exported transcripts).
+
+---
+
+### AI Transcript Archive (`ai-chats/`)
+
+| File | Contents | Completeness |
+|---|---|---|
+| [02-antigravity-main-session.md](file:///d:/FileSure/ai-chats/02-antigravity-main-session.md) | Verbatim Antigravity session (`eb8b5b3f-d9b9-478c-a789-e64a83f406ce`): 9 user prompts (Turns 1–9) + 10 visible assistant replies (108.6 KB) | **Nearly complete** — missing only this final Turn 9 closing report |
+| [03-stitch-design-session.md](file:///d:/FileSure/ai-chats/03-stitch-design-session.md) | Verbatim Stitch session (`4284081390371112748`): 4 user prompts + 4 agent replies (45.8 KB) | **Complete** |
+| [README.md](file:///d:/FileSure/ai-chats/README.md) | Archive inventory, notes, and exact manual export steps | Updated |
+| *Missing: `01-chatgpt-spec-session.md`* | ChatGPT spec chat (`https://chatgpt.com/c/6b33c9f4-caac-83e8-a03b-806351e1bc32`) | **MISSING / INCOMPLETE** — `SPEC.v1.0.raw.md` (local, gitignored) has 0 user prompts |
+
+---
+
+### Remaining Mandatory Blockers
+
+1. **Export complete ChatGPT transcript (`ai-chats/01-chatgpt-spec-session.md`):** Open `https://chatgpt.com/c/6b33c9f4-caac-83e8-a03b-806351e1bc32`, scroll to the very top (`12/29/2026 20:25:50`), export the full chat as unedited Markdown (confirm every user prompt appears in full), save to `ai-chats/01-chatgpt-spec-session.md`, commit & push. Also generate a public **Share** link for the submission form.
+2. **Refresh Antigravity export if desired for Turn 9 closing reply** (Turns 1–8 and Turn 9 prompt are already archived verbatim), plus any other AI chats used outside this session.
+3. **Link GitHub to Vercel for automatic pushes to `main`:** In Vercel Dashboard → Account Settings → Login Connections → connect **GitHub**, then inside project `filesure-cin-checker` → Settings → Git → connect `NK-NISHANT/filesure-cin-checker` (keeps the same project ID and URL). *(Note: latest commit `19e3f16` only updated `README.md` and `ai-chats/`; deployed app code at `017ee18` is identical to `19e3f16`.)*
+4. **Final submission items outside Phase 4A:** Unscripted 5–10 min video (screen + face + voice, open link, 6 required story beats, no script), incognito verification of every submitted URL, and one-shot form submit before **Thursday, 31 December 2026 at 11:59 pm IST**.
+
+Stopped after Phase 4A. Ready whenever you want to proceed.
+
+---
+
+## User (step 400 · 12/30/2026 11:54:39)
+
+<USER_REQUEST>
+I have saved `ai-chats/01-chatgpt-spec-session.md`. 
+1. Verify all three transcripts in `ai-chats/` (`01-chatgpt-spec-session.md`, `02-antigravity-main-session.md`, `03-stitch-design-session.md`) contain both user prompts and assistant responses, and run a secret scan across them.
+2. Refresh `ai-chats/02-antigravity-main-session.md` so it includes the Phase 4A closing report as well.
+3. Update `ai-chats/README.md` and `README.md` to reflect that the full AI transcript archive is complete.
+4. Commit ONLY the `ai-chats/` and `README.md` updates with message `docs: complete unedited AI transcript archive` and push to `origin main` (no force push).
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-12-30T17:24:39+05:30.
+</ADDITIONAL_METADATA>
 

@@ -48,6 +48,7 @@ The validation engine is strictly decoupled from React so every rule can be test
 filesure-cin-checker/
 ├── ai-chats/
 │   ├── README.md
+│   ├── 01-chatgpt-spec-session.md
 │   ├── 02-antigravity-main-session.md
 │   └── 03-stitch-design-session.md
 ├── src/
@@ -111,4 +112,4 @@ npm run dev
 
 Per the take-home submission requirements, [`ai-chats/`](./ai-chats/) stores unedited Markdown transcripts of the AI conversations used to design, review, build, and deploy this project.
 
-**Archive status: Incomplete** — see [`ai-chats/README.md`](./ai-chats/README.md) for the exact inventory and remaining manual export(s) required before submission (specifically the complete ChatGPT specification chat including user prompts, plus the closing Phase 4A response).
+**Archive status: Complete** — all three unedited Markdown transcripts (`01-chatgpt-spec-session.md`, `02-antigravity-main-session.md`, and `03-stitch-design-session.md`) are archived, verified to include both user prompts and assistant responses, and scanned with `0` secret hits. See [`ai-chats/README.md`](./ai-chats/README.md) for the full inventory.
