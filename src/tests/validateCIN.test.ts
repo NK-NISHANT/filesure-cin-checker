@@ -132,9 +132,15 @@ describe("validateCIN — golden matrix", () => {
     expect(validateCIN("L17110MH0000PLC019786", REF).issues[0]?.code).toBe(
       "CIN_ZERO_YEAR",
     );
+    expect(validateCIN("L17110MH0000PLC019786", REF).decoded?.incorporationYear).toBeNull();
     expect(validateCIN("L17110MH2027PLC019786", REF).issues[0]?.code).toBe(
       "CIN_FUTURE_YEAR",
     );
+    expect(validateCIN("L17110MH2027PLC019786", REF).decoded?.incorporationYear).toBeNull();
+    // Cyrillic M (U+041C) homoglyph in state code must fail ASCII format check.
+    const cyrillicState = validateCIN("L17110\u041CH1973PLC019786", REF);
+    expect(cyrillicState.issues[0]?.code).toBe("CIN_INVALID_STATE_CODE_FORMAT");
+    expect(cyrillicState.decoded?.stateCode).toBeNull();
     expect(validateCIN("L17110MH1973P1C019786", REF).issues[0]?.code).toBe(
       "CIN_INVALID_COMPANY_TYPE_FORMAT",
     );
@@ -204,7 +210,7 @@ describe("validateCIN — golden matrix", () => {
       stateCode: "ZZ",
       stateName: null,
       stateCodeStatus: "unknown",
-      incorporationYear: "2027",
+      incorporationYear: null,
       companyTypeCode: "XYZ",
       companyTypeName: null,
       companyTypeStatus: "unknown",

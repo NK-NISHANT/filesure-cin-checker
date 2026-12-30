@@ -109,6 +109,7 @@ export function validateCIN(
       message: `Incorporation year (characters 9-12) must contain 4 digits (received "${segments.incorporationYear}").`,
     });
   } else if (segments.incorporationYear === "0000") {
+    decoded.incorporationYear = null;
     issues.push({
       code: "CIN_ZERO_YEAR",
       segment: "year",
@@ -118,6 +119,7 @@ export function validateCIN(
   } else {
     const numericYear = Number.parseInt(segments.incorporationYear, 10);
     if (numericYear > options.referenceYear) {
+      decoded.incorporationYear = null;
       issues.push({
         code: "CIN_FUTURE_YEAR",
         segment: "year",

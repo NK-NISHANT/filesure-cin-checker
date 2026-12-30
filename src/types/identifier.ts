@@ -23,6 +23,7 @@ export type IdentifierSegment =
 
 export type ValidationIssueCode =
   | "LINE_TOO_LONG"
+  | "BATCH_LIMIT_EXCEEDED"
   | "INVISIBLE_UNICODE"
   | "FOREIGN_IDENTIFIER_UNSUPPORTED"
   | "UNRECOGNIZED_IDENTIFIER"
@@ -156,7 +157,7 @@ export interface BatchSummary {
 export interface BatchResult {
   results: IdentifierResult[];
   summary: BatchSummary;
-  truncated: boolean;
+  batchError: ValidationIssue | null;
   totalEntriesFound: number;
   maxBatchLines: number;
 }

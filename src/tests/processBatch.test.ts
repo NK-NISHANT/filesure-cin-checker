@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { processBatch } from "../lib/processBatch.ts";
+import { getIndiaReferenceYear, processBatch } from "../lib/processBatch.ts";
 import { MAX_BATCH_LINES } from "../types/identifier.ts";
 
 const REF = { referenceYear: 2026 };
@@ -9,7 +9,7 @@ describe("processBatch — integration & stress matrix", () => {
     for (const input of ["", "   \t  ", "\n\r\n   \n"]) {
       const batch = processBatch(input, REF);
       expect(batch.results).toEqual([]);
-      expect(batch.truncated).toBe(false);
+      expect(batch.batchError).toBeNull();
       expect(batch.summary).toEqual({
         processed: 0,
         valid: 0,
@@ -120,12 +120,37 @@ describe("processBatch — integration & stress matrix", () => {
     expect(stress.summary.valid).toBe(1000);
   });
 
-  it("truncates batches over MAX_BATCH_LINES cleanly", () => {
-    const lines = Array.from({ length: MAX_BATCH_LINES + 10 }, () => "AAA-1234").join("\n");
+  it("processes exactly MAX_BATCH_LINES (5,000) entries without error", () => {
+    const lines = Array.from({ length: MAX_BATCH_LINES }, (_, i) =>
+      i % 2 === 0 ? "L17110MH1973PLC019786" : "AAA-1234",
+    ).join("\n");
     const batch = processBatch(lines, REF);
-    expect(batch.truncated).toBe(true);
-    expect(batch.totalEntriesFound).toBe(MAX_BATCH_LINES + 10);
+    expect(batch.batchError).toBeNull();
+    expect(batch.totalEntriesFound).toBe(MAX_BATCH_LINES);
     expect(batch.results).toHaveLength(MAX_BATCH_LINES);
     expect(batch.summary.processed).toBe(MAX_BATCH_LINES);
+    expect(batch.summary.valid).toBe(MAX_BATCH_LINES);
+  });
+
+  it("rejects 5,001 entries with BATCH_LIMIT_EXCEEDED and zero partial results", () => {
+    const lines = Array.from({ length: MAX_BATCH_LINES + 1 }, () => "AAA-1234").join("\n");
+    const batch = processBatch(lines, REF);
+    expect(batch.batchError).not.toBeNull();
+    expect(batch.batchError?.code).toBe("BATCH_LIMIT_EXCEEDED");
+    expect(batch.batchError?.severity).toBe("error");
+    expect(batch.batchError?.message).toMatch(/5001/);
+    expect(batch.totalEntriesFound).toBe(MAX_BATCH_LINES + 1);
+    expect(batch.results).toEqual([]);
+    expect(batch.summary.processed).toBe(0);
+    expect(batch.summary.valid).toBe(0);
+  });
+
+  it("computes reference year using Asia/Kolkata across UTC New Year boundary", () => {
+    // 2026-12-31 18:29:59.999 UTC == 2026-12-31 23:59:59.999 IST
+    expect(getIndiaReferenceYear(new Date("2026-12-31T18:29:59.999Z"))).toBe(2026);
+    // 2026-12-31 18:30:00.000 UTC == 2027-01-01 00:00:00.000 IST
+    expect(getIndiaReferenceYear(new Date("2026-12-31T18:30:00.000Z"))).toBe(2027);
+    expect(getIndiaReferenceYear(new Date("2026-06-15T00:00:00.000Z"))).toBe(2026);
+    expect(() => getIndiaReferenceYear(new Date("invalid"))).toThrow(RangeError);
   });
 });

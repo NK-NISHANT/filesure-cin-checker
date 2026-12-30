@@ -101,7 +101,7 @@ export function normalizeLine(
 export function normalizeBatchInput(rawInput: string): {
   lines: NormalizedLine[];
   totalEntriesFound: number;
-  truncated: boolean;
+  exceedsLimit: boolean;
 } {
   const rawLines = splitPhysicalLines(rawInput);
   const lines: NormalizedLine[] = [];
@@ -109,19 +109,32 @@ export function normalizeBatchInput(rawInput: string): {
 
   for (let index = 0; index < rawLines.length; index += 1) {
     const rawLine = rawLines[index] ?? "";
+    if (totalEntriesFound >= MAX_BATCH_LINES) {
+      if (rawLine.length > MAX_LINE_LENGTH || trimAsciiWhitespace(rawLine).length > 0) {
+        totalEntriesFound += 1;
+      }
+      continue;
+    }
+
     const normalized = normalizeLine(rawLine, index + 1);
     if (normalized.isBlank) {
       continue;
     }
     totalEntriesFound += 1;
-    if (lines.length < MAX_BATCH_LINES) {
-      lines.push(normalized);
-    }
+    lines.push(normalized);
+  }
+
+  if (totalEntriesFound > MAX_BATCH_LINES) {
+    return {
+      lines: [],
+      totalEntriesFound,
+      exceedsLimit: true,
+    };
   }
 
   return {
     lines,
     totalEntriesFound,
-    truncated: totalEntriesFound > MAX_BATCH_LINES,
+    exceedsLimit: false,
   };
 }

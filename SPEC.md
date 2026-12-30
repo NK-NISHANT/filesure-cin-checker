@@ -50,7 +50,7 @@ export const MIN_COMPANIES_ACT_YEAR = 1850; // India's first Joint Stock Compani
 ```
 
 - `MAX_LINE_LENGTH` is checked against the **raw physical line length** before regex or Unicode scans (fail-fast against adversarial 100,000-character lines).
-- `MAX_BATCH_LINES` counts **non-blank entries**. If exceeded, `processBatch` processes the first `5000` non-blank entries, sets `truncated: true`, and records `totalEntriesFound` so the Phase 3 UI shows an explicit warning banner without crashing.
+- `MAX_BATCH_LINES` counts **non-blank entries**. Exactly `5000` entries process normally; `5001+` entries fail the batch with `batchError` (`BATCH_LIMIT_EXCEEDED`), returning `results: []` and `summary.processed: 0` (no silent partial processing).
 - `RESULTS_PER_PAGE = 50` is reserved for Phase 3 pagination (resetting to page 1 on every re-validation).
 
 ---
@@ -115,9 +115,9 @@ Official structure per MCA Corporate Data Management metadata (`mcacdm.nic.in/do
 **Error-cascade & partial-decoding rules:**
 - If `normalizedInput.length !== 21`: emit `CIN_INVALID_LENGTH` (expected 21, received *N*), set `decoded: null`, and **do not** run segment checks (positions are misaligned).
   - Exception: if invisible Unicode was already detected, keep `INVISIBLE_UNICODE` alongside `CIN_INVALID_LENGTH` so the user immediately sees why a visually 21-char string had length 22.
-- If `normalizedInput.length === 21`: run **all 6 segment checks independently** via one shared `parseCINSegments()` helper, and return a **partial `CINDecoded`** object where reliably valid segments are populated and format-invalid segments are `null` (`stateName` / `companyTypeName` are `null` when unknown or format-invalid). Note: 4-digit years such as `"0000"`, `"1800"`, or `"2027"` remain preserved as strings in `incorporationYear` so diagnostics remain transparent, while non-numeric years become `null`.
+- If `normalizedInput.length === 21`: run **all 6 segment checks independently** via one shared `parseCINSegments()` helper, and return a **partial `CINDecoded`** object where reliably valid segments are populated and error-invalid segments (including non-numeric, `0000`, and future years) are `null` (`stateName` / `companyTypeName` are `null` when unknown or format-invalid; exact rejected values stay in `issues[].message`).
 - **Cross-segment policy (Part C):** Do **NOT** reject or flag `L` + `OPC` or `L` + `PTC` (no unverified cross-segment assumptions).
-- **Determinism:** `referenceYear` is injected via `processBatch(rawInput, { referenceYear })` (and `validateCIN(normalizedInput, { referenceYear })`). Reject non-integer or out-of-range `referenceYear`? Validate safely in TypeScript caller contract; default in browser wrapper uses local calendar year.
+- **Determinism & timezone:** `referenceYear` is injected via `processBatch(rawInput, { referenceYear })` and `validateCIN(normalizedInput, { referenceYear })`. Phase 3 UI must compute `referenceYear` using `Asia/Kolkata` via `getIndiaReferenceYear()`. Non-integer or out-of-range `referenceYear` throws `RangeError`.
 
 ### 5.3 Domestic LLPIN Rules
 Canonical pattern (anchored, $O(n)$): `^[A-Z]{3}-?[0-9]{4}$`
@@ -166,7 +166,7 @@ Canonical discriminated union (reconciling v1.0 §2.3 vs §5.3 and fixing `"LLP"
 - `CINDecoded` includes `listingCode`, `listingStatus`, `industryCode`, `stateCode`, `stateName`, `stateCodeStatus`, `incorporationYear`, `companyTypeCode`, `companyTypeName`, `companyTypeStatus`, `rocRegistrationNumber` (all segment fields nullable when format-invalid or unknown).
 - `LLPINDecoded` includes `prefix`, `serialNumber`, `formattedIdentifier` (no CIN-only `null` fields!).
 - `IdentifierResult = CINResult | LLPINResult | UnknownResult`, sharing `id`, `lineNumber`, `originalInput`, `normalizedInput`, `status`, `issues`.
-- `BatchResult = { results: IdentifierResult[]; summary: BatchSummary; truncated: boolean; totalEntriesFound: number; maxBatchLines: number }`.
+- `BatchResult = { results: IdentifierResult[]; summary: BatchSummary; batchError: ValidationIssue | null; totalEntriesFound: number; maxBatchLines: number }`.
 
 ---
 
@@ -233,7 +233,7 @@ Covers every v1.0 case (`CIN-01`–`CIN-23`, `LLP-01`–`LLP-15`, `IN-01`–`IN-
 - Hyphenated malformed CIN (`L17110-MH1973-PLC019786` → routed to `CIN`, not `LLPIN`).
 - Invisible Unicode (`\uFEFF`, `\u200B`, `\u00A0`), Cyrillic homoglyph (`АAA-1234`), Unicode dashes (`–`, `—`), Excel/CSV quotes & trailing commas, visual confusables (`O` vs `0`).
 - Foreign ID hint (`F04662` → `UNKNOWN`, `FOREIGN_IDENTIFIER_UNSUPPORTED`).
-- Mixed line endings (`\r\n`, `\n`, `\r`), exact physical `lineNumber` across blank lines, determinism, `MAX_LINE_LENGTH = 256` (incl. 100,000-char line), `MAX_BATCH_LINES = 5000` truncation flag, 1,000-line batch stress check, prototype-key safety (`__proto__`, `constructor`, `toString`).
+- Mixed line endings (`\r\n`, `\n`, `\r`), exact physical `lineNumber` across blank lines, determinism, `MAX_LINE_LENGTH = 256` (incl. 257-char and 100,000-char lines), exact `5,000`-entry batch success, `5,001`-entry `BATCH_LIMIT_EXCEEDED` rejection (0 partial results), `Asia/Kolkata` UTC New Year boundary, 1,000-line batch stress check, prototype-key safety (`__proto__`, `constructor`, `toString`).
 
 ---
 
@@ -248,4 +248,4 @@ Covers every v1.0 case (`CIN-01`–`CIN-23`, `LLP-01`–`LLP-15`, `IN-01`–`IN-
 7. **NIC code semantic lookup:** Versioned NIC-2008 / NIC-2025 existence & descriptions are out of MVP scope; any 5-digit non-all-zero numeric string is structurally accepted.
 8. **Zero-value codes & pre-1850 years:** Treated as `review` (not `invalid`) because authoritative MCA confirmation on whether `00000`, `000000`, `AAA-0000`, or pre-1850 dates can ever occur was not obtained.
 9. **Cross-segment listing combinations (`L`+`OPC`, `L`+`PTC`, `L`+`NPL`, etc.):** Not rejected or flagged pending authoritative MCA Master Data analysis (note debt-listed private companies exist under Indian corporate law).
-10. **Timezone of `referenceYear`:** Browser local year is used in Phase 3; on 1 Jan at 00:00–05:30 IST a user outside IST could observe a 1-year difference. Engine stays deterministic via injected `referenceYear`.
+10. **Timezone of `referenceYear`:** Phase 3 UI supplies `referenceYear` explicitly via `getIndiaReferenceYear()` (`Asia/Kolkata`). The validation engine remains deterministic through injected `referenceYear`.

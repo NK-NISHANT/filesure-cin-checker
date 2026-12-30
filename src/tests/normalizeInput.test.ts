@@ -61,16 +61,28 @@ describe("normalizeInput", () => {
 
   it("ignores blank lines and trailing newlines while preserving physical 1-based line numbers", () => {
     const batch = normalizeBatchInput("\n  \t \nL17110MH1973PLC019786\r\n\r\nAAA-1234\n");
-    expect(batch.truncated).toBe(false);
+    expect(batch.exceedsLimit).toBe(false);
     expect(batch.totalEntriesFound).toBe(2);
     expect(batch.lines.map((l) => l.lineNumber)).toEqual([3, 5]);
   });
 
-  it("truncates batches exceeding MAX_BATCH_LINES and reports totalEntriesFound", () => {
-    const input = Array.from({ length: MAX_BATCH_LINES + 5 }, () => "AAA-1234").join("\n");
-    const batch = normalizeBatchInput(input);
-    expect(batch.truncated).toBe(true);
-    expect(batch.totalEntriesFound).toBe(MAX_BATCH_LINES + 5);
-    expect(batch.lines).toHaveLength(MAX_BATCH_LINES);
+  it("rejects batches exceeding MAX_BATCH_LINES without returning partial entries", () => {
+    const inputExact = Array.from({ length: MAX_BATCH_LINES }, () => "AAA-1234").join("\n");
+    const exact = normalizeBatchInput(inputExact);
+    expect(exact.exceedsLimit).toBe(false);
+    expect(exact.totalEntriesFound).toBe(MAX_BATCH_LINES);
+    expect(exact.lines).toHaveLength(MAX_BATCH_LINES);
+
+    const inputOver = Array.from({ length: MAX_BATCH_LINES + 1 }, () => "AAA-1234").join("\n");
+    const over = normalizeBatchInput(inputOver);
+    expect(over.exceedsLimit).toBe(true);
+    expect(over.totalEntriesFound).toBe(MAX_BATCH_LINES + 1);
+    expect(over.lines).toEqual([]);
+  });
+
+  it("flags 257-character lines as tooLong right above MAX_LINE_LENGTH", () => {
+    const overByOne = normalizeLine("A".repeat(MAX_LINE_LENGTH + 1), 1);
+    expect(overByOne.tooLong).toBe(true);
+    expect(overByOne.originalInput.length).toBe(MAX_LINE_LENGTH + 1);
   });
 });

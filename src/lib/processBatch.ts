@@ -13,6 +13,19 @@ import { normalizeBatchInput } from "./normalizeInput.ts";
 import { validateCIN } from "./validateCIN.ts";
 import { validateLLPIN } from "./validateLLPIN.ts";
 
+const INDIA_TIME_ZONE = "Asia/Kolkata";
+
+export function getIndiaReferenceYear(date: Date = new Date()): number {
+  if (Number.isNaN(date.getTime())) {
+    throw new RangeError("date must be a valid Date instance.");
+  }
+  const formattedYear = new Intl.DateTimeFormat("en-US", {
+    timeZone: INDIA_TIME_ZONE,
+    year: "numeric",
+  }).format(date);
+  return Number.parseInt(formattedYear, 10);
+}
+
 export function deriveStatus(
   issues: readonly ValidationIssue[],
 ): ValidationStatus {
@@ -48,7 +61,7 @@ export function processBatch(
     );
   }
 
-  const { lines, totalEntriesFound, truncated } = normalizeBatchInput(rawInput);
+  const { lines, totalEntriesFound, exceedsLimit } = normalizeBatchInput(rawInput);
   const results: IdentifierResult[] = [];
 
   const summary: BatchSummary = {
@@ -60,6 +73,21 @@ export function processBatch(
     llpin: 0,
     unknown: 0,
   };
+
+  if (exceedsLimit) {
+    return {
+      results,
+      summary,
+      batchError: {
+        code: "BATCH_LIMIT_EXCEEDED",
+        segment: "input",
+        severity: "error",
+        message: `Batch exceeds maximum supported limit of ${MAX_BATCH_LINES} identifiers (received ${totalEntriesFound}). Remove extra entries and retry; no entries were processed.`,
+      },
+      totalEntriesFound,
+      maxBatchLines: MAX_BATCH_LINES,
+    };
+  }
 
   for (const line of lines) {
     const id = `line-${line.lineNumber}`;
@@ -176,7 +204,7 @@ export function processBatch(
   return {
     results,
     summary,
-    truncated,
+    batchError: null,
     totalEntriesFound,
     maxBatchLines: MAX_BATCH_LINES,
   };
